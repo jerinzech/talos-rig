@@ -73,7 +73,7 @@ Build notes: Zig's own HTTPS client failed on this machine (`TlsInitializationFa
 
 - Ghostty's embedding API is not versioned like libghostty-vt; GhosttyKit must be pinned to a commit and rebuilt deliberately.
 - Building GhosttyKit needs Zig 0.17 and the Metal Toolchain on every build machine and in CI (the `xcode-27` runner has Xcode 27; the Metal Toolchain download must be checked there). Zig's TLS client failed here; the curl-then-unpack route works.
-- GhosttyKit is a static library of about 100+ MB per architecture; build once per pinned commit and cache it.
+- GhosttyKit is a 144 MB static library (arm64 only, ReleaseFast); the linked spike app is 19 MB. Build it once per pinned commit and cache it.
 - Features that depend on Ghostty knowing the child process (for example "is a process running" on close) see only the attach client; Talos's own close prompts must ask the core.
 - Screen restore through a snapshot depends on libghostty-vt's snapshot staying faithful for every program; test with full-screen TUIs (the harness CLIs themselves) in T-011.
 
