@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
 /* Contrast audit for fable/prototype/css/tokens.css.
    Usage: node fable/tools/contrast-check.js
    Not part of the prototype; a development aid for the Step 6 self-review. */

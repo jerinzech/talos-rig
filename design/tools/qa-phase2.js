@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /* Phase 2 QA: loads index.html (the app shell) in headless Chrome, checks for
    errors, exercises keyboard, layout, undo, persistence and every screen
    state, and captures screenshots into .qa/. Development aid only. */

@@ -97,7 +97,7 @@ Verified by T-001 on macOS (arm64) with rustc/cargo 1.100.0, Xcode 27.3, Node 26
 - Swift: SwiftUI, system controls first.
 - Every user-facing string goes through the string catalog.
 - Commits: one task per branch; the subject starts with the task number, for example `T-014 Add Project flow`.
-- A source-file header convention is added by T-002.
+- Source-file header: the first line of every source file (Rust, Swift, JavaScript, CSS, shell) is an SPDX licence identifier in that language's line-comment form, for example `// SPDX-License-Identifier: Apache-2.0`. Nothing else; copyright is in `NOTICE`. Not for Markdown, JSON, generated or vendored files.
 
 ## About this file
 
