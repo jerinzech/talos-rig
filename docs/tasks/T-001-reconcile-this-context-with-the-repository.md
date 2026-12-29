@@ -1,7 +1,7 @@
 # T-001 Reconcile this context with the repository
 
-- State: todo
-- Claimed by: —
+- State: claimed
+- Claimed by: Perplexity Computer
 - Milestone: M0
 - Depends on: nothing
 - Suggested role: planner
