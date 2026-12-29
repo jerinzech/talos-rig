@@ -34,7 +34,7 @@ The role is the function best suited to the task (see GLOSSARY): `planner` for r
 | [T-003](T-003-continuous-integration.md) | Continuous integration | M0 | T-001 | executor | done |
 | [T-004](T-004-spike-terminal-embedding-and-who-owns-the-pty.md) | Spike: terminal embedding and who owns the PTY | M0 | T-001 | planner | todo |
 | [T-005](T-005-spike-what-each-harness-cli-allows.md) | Spike: what each harness CLI allows | M0 | T-001 | planner | todo |
-| [T-006](T-006-core-process-and-interface.md) | Core process and interface | M0 | T-003 | executor | claimed |
+| [T-006](T-006-core-process-and-interface.md) | Core process and interface | M0 | T-003 | executor | todo |
 | [T-007](T-007-data-model-and-storage.md) | Data model and storage | M0 | T-006 | executor | todo |
 | [T-008](T-008-event-bus.md) | Event bus | M0 | T-007 | executor | todo |
 | [T-009](T-009-performance-data-set-and-mock-mode.md) | Performance data set and mock mode | M0 | T-007 | executor | todo |
