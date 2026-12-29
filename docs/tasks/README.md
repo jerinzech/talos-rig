@@ -65,7 +65,7 @@ The role is the function best suited to the task (see GLOSSARY): `planner` for r
 | [T-034](T-034-credentials-and-what-leaves-the-machine.md) | Credentials and what leaves the machine | M3 | T-032 | executor | todo |
 | [T-035](T-035-skills.md) | Skills | M3 | T-032 | executor | todo |
 | [T-036](T-036-setup-check.md) | Setup check | M3 | T-005, T-010 | executor | todo |
-| [T-037](T-037-packaging-signing-updates-and-homebrew.md) | Packaging, signing, updates and Homebrew | M3 | T-003 | executor | claimed |
+| [T-037](T-037-packaging-signing-updates-and-homebrew.md) | Packaging, signing, updates and Homebrew | M3 | T-003 | executor | todo |
 | [T-038](T-038-approval-rules.md) | Approval rules | M3 | T-022, T-023 | executor | todo |
 | [T-039](T-039-stop-everything.md) | Stop everything | M3 | T-021 | executor | todo |
 | [T-040](T-040-fallback-and-choosing-a-function-from-a-card.md) | Fallback and choosing a function from a card | M3 | T-032, T-026 | executor | todo |
