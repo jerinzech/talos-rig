@@ -1,6 +1,6 @@
 # T-003 Continuous integration
 
-- State: review
+- State: done
 - Claimed by: Perplexity Computer
 - Milestone: M0
 - Depends on: T-001
@@ -55,4 +55,4 @@ Every change is built, tested and linted automatically, and the core is proven p
 - Questions added to OPEN-QUESTIONS.md: none.
 - Dependencies: gitleaks (MIT), run as a tool, not linked; GitHub actions `actions/checkout` (MIT) and `dtolnay/rust-toolchain` (MIT/Apache-2.0).
 - Files changed: .github/workflows/ci.yml, scripts/check.sh, scripts/check-headers.sh, scripts/check-secrets.sh, AGENTS.md, docs/tasks/T-003 and README. Branch based on `task/T-002` (for the header convention) with `master` merged in.
-- Reviewer and verdict: pending.
+- Reviewer and verdict: accepted by the owner on 2026-12-29 ("proceed").
