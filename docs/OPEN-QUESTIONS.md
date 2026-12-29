@@ -42,6 +42,7 @@ D-102 fixes the direction. Not specified: whether the tree's root is at the top 
 ### OQ-07 The `rig-local` engine
 D-024 describes it. This context does not contain its code, language or interface, and the `crates/talos-rig-core` crate seen during design was an empty stub.
 **Default in force:** it becomes the routing and orchestration module of `talos-rig-core`. T-001 looks for existing code in the real repository before anything is written.
+**Found by T-001 (2026-12-29):** no `rig-local` code in `jerinzech/talos-rig` (the core crate is still the `cargo new` stub) or in the sibling folder `~/Developer/talos copy`. Its language and interface remain unknown; the owner should say where it lives, or confirm it is to be written inside `talos-rig-core`.
 **Blocks:** T-027, T-044.
 
 ### OQ-08 Which harness CLIs Talos hosts in v1
@@ -79,6 +80,7 @@ D-023 allows an agent run by `planner` or an orchestrating harness CLI.
 ### OQ-14 The real repository
 Its location, contents, conventions, CI and branch rules were not provided (D-115). The copy used for design held a Cargo workspace with one stub crate (`crates/talos-rig-core`, edition 2024), a default SwiftUI template (`apps/TalosMac`), an empty `fixtures/workspace`, and no README or licence file.
 **Default in force:** T-001 reconciles these files with what is really there, before any other task.
+**Found by T-001 (2026-12-29):** the repository is `jerinzech/talos-rig` (renamed from `talos` by the owner on 2026-12-29), public, default branch `master`, no branch protection or rulesets, no CI, README or licence. Contents match the design copy; see ARCHITECTURE section 2. `.DS_Store` files are committed despite `.gitignore`. Still for the owner: branch rules and whether tasks merge to `master` by pull request.
 **Blocks:** everything after T-001.
 
 ### OQ-15 Windows and Linux details

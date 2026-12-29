@@ -76,11 +76,17 @@ The owner's latest instruction, then `docs/DECISIONS.md`, then `docs/REQUIREMENT
 
 ## Commands
 
-Not yet verified against this repository. **T-001 replaces this section with commands that were run and work.** Until then, the starting points are:
+Verified by T-001 on macOS (arm64) with rustc/cargo 1.100.0, Xcode 27.3, Node 26.15 and Google Chrome. Run from the repository root (`talos-rig`). All passed.
 
-- Core: a Cargo workspace at the repository root (`cargo build --workspace`, `cargo test --workspace`, `cargo fmt --check`, `cargo clippy --workspace -- -D warnings`).
-- macOS app: the Xcode project under `apps/TalosMac`.
-- Design prototype: open `design/prototype/index.html` in a browser; checks are `node design/tools/qa-phase1.js` (also `qa-phase2.js`, `qa-phase3.js`, `lint-tokens.js`, `contrast-check.js`), which need Node and Chrome.
+- Core build: `cargo build --workspace`
+- Core tests: `cargo test --workspace`
+- Format check: `cargo fmt --all --check`
+- Lint: `cargo clippy --workspace --all-targets -- -D warnings`
+- macOS app build: `xcodebuild -project apps/TalosMac/TalosMac.xcodeproj -scheme TalosMac -configuration Debug -derivedDataPath target/xcode build`
+- macOS app run: `open target/xcode/Build/Products/Debug/TalosMac.app`
+- macOS app tests: none yet (the project has no test target).
+- Design prototype: open `design/prototype/index.html` in a browser.
+- Design checks (need Node and Chrome): `node design/tools/qa-phase1.js`, `qa-phase2.js`, `qa-phase3.js`, `lint-tokens.js`, `contrast-check.js`.
 
 ## Conventions
 

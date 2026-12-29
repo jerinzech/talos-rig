@@ -31,7 +31,20 @@ Nothing here has been built. The repository held only scaffolding when this was 
 
 ## 2. Repository layout
 
-Found in the design copy: `Cargo.toml` (workspace, resolver 3), `crates/talos-rig-core` (edition 2024, stub), `apps/TalosMac` (default SwiftUI template), `fixtures/workspace` (empty).
+The repository is `jerinzech/talos-rig` on GitHub (public, default branch `master`); the local checkout used by T-001 is `~/Developer/talos-rig`. Checked by T-001, it contains:
+
+```
+Cargo.toml                workspace, resolver 3, one member
+Cargo.lock
+crates/talos-rig-core/    edition 2024, no dependencies; src/lib.rs is the `cargo new --lib` stub
+apps/TalosMac/            default SwiftUI template (MyApp.swift, ContentView.swift, Assets.xcassets);
+                          Xcode 27 project file TalosMac.xcodeproj/project.xcproj, one scheme `TalosMac`
+fixtures/workspace/       empty
+.gitignore                /target/, .DS_Store, xcuserdata/, *.xcuserstate
+AGENTS.md, docs/, design/ added by T-001 from this context
+```
+
+Not present: README, licence, CI, scripts, `crates/talos-rig-cli`, other agent files, branch protection or rulesets.
 
 **Proposed** additions:
 
@@ -47,7 +60,7 @@ apps/TalosLinux/          Linux app (M7)
 fixtures/                 test repositories, the performance data set, fake harness scripts
 ```
 
-T-001 checks this against the real repository first.
+Everything in this block except `AGENTS.md`, `docs/`, `design/`, `crates/talos-rig-core/`, `apps/TalosMac/` and `fixtures/` is still to be created by later tasks.
 
 ## 3. Core modules
 

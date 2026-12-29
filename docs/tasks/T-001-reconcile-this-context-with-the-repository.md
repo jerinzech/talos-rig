@@ -1,6 +1,6 @@
 # T-001 Reconcile this context with the repository
 
-- State: claimed
+- State: review
 - Claimed by: Perplexity Computer
 - Milestone: M0
 - Depends on: nothing
@@ -30,12 +30,12 @@ These documents were written from a copy of the project, without sight of the re
 
 ## Done when
 
-- [ ] `AGENTS.md` Commands are verified by running them.
-- [ ] `docs/research/rig-local.md` exists, or the report states that no such code was found.
-- [ ] ARCHITECTURE section 2 matches the repository.
-- [ ] The report lists every difference found and every file merged.
-- [ ] Build, tests and lint pass.
-- [ ] The report below is filled in.
+- [x] `AGENTS.md` Commands are verified by running them.
+- [x] `docs/research/rig-local.md` exists, or the report states that no such code was found.
+- [x] ARCHITECTURE section 2 matches the repository.
+- [x] The report lists every difference found and every file merged.
+- [x] Build, tests and lint pass.
+- [x] The report below is filled in.
 
 ## Not in this task
 
@@ -44,11 +44,21 @@ These documents were written from a copy of the project, without sight of the re
 
 ## Report
 
-_Filled in by the agent that did the task._
-
 - What was done:
-- How each requirement was checked:
-- Decisions proposed (for the owner):
-- Questions added to OPEN-QUESTIONS.md:
-- Files changed:
-- Reviewer and verdict:
+  - Listed the repository (ARCHITECTURE section 2): Cargo workspace with the `talos-rig-core` stub, the default `apps/TalosMac` SwiftUI template (Xcode 27 `project.xcproj`, scheme `TalosMac`), an empty `fixtures/workspace`, `.gitignore`. No README, licence, CI, scripts, other agent files, branch protection or rulesets. Remote: `jerinzech/talos-rig`, public, default branch `master`.
+  - The owner renamed the repository from `talos` to `talos-rig` during this task; the remote and local folder (`~/Developer/talos-rig`) were updated. No file referred to the old name.
+  - `rig-local` (D-024): **no such code found**, in this repository or in `~/Developer/talos copy` (which holds an older copy of the same stub plus design material). So `docs/research/rig-local.md` was not written.
+  - Ran every command and replaced the Commands section of AGENTS.md.
+  - Updated OQ-07 and OQ-14 with findings; left both open.
+- Differences found:
+  1. `AGENTS.md`, `docs/`, `design/` and `apps/TalosMac` sources were on disk but untracked; committed as found in a separate first commit.
+  2. `.DS_Store` files (`/.DS_Store`, `fixtures/.DS_Store`) are tracked although `.gitignore` excludes them. Not removed (outside this task); suggested for T-002.
+  3. The Xcode project uses the new `project.xcproj` format, not `project.pbxproj`; no test target exists.
+  4. Repository name is now `talos-rig` (the product is still Talos).
+  5. Otherwise the design copy matched reality.
+- Files merged: none. No context file collided with an existing file; nothing was overwritten.
+- How each requirement was checked: `cargo build --workspace`, `cargo test --workspace` (1 passed), `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `xcodebuild ... build` (BUILD SUCCEEDED), app launched and quit, `qa-phase1` 95/95, `qa-phase2` 121/121, `qa-phase3` 166/166, `lint-tokens` clean, `contrast-check` 0 failing. Branch protection checked with `gh api`.
+- Decisions proposed (for the owner): remove tracked `.DS_Store` files in T-002; add a macOS test target in T-010.
+- Questions added to OPEN-QUESTIONS.md: none new; OQ-07 and OQ-14 updated (where `rig-local` lives; branch rules and merge method).
+- Files changed: AGENTS.md, docs/ARCHITECTURE.md, docs/OPEN-QUESTIONS.md, docs/tasks/README.md, this file.
+- Reviewer and verdict: pending.
