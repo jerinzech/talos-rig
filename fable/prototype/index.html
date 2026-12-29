@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-platform="macos" data-theme="light" data-density="comfortable" data-motion="full" data-text-scale="100">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talos</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/screens.css">
+  <!-- Loaded first so platform, theme, density, motion and text scale are set before first paint. -->
+  <script src="js/test-toolbar.js"></script>
+</head>
+<body class="app">
+  <a class="skip-link" href="#stage" data-i18n="app.skip"></a>
+
+  <div class="desktop" id="desktop" data-window-size="default">
+
+    <!-- The strip above the window. On macOS it is the system menu bar; the
+         dashed group is prototype equipment and exists on every platform. -->
+    <div class="deskbar" id="deskbar">
+      <div class="deskbar__system">
+        <span id="deskbar-logo"></span>
+        <div class="menubar" id="menubar-system" data-i18n-attr="aria-label:app.menubar"></div>
+      </div>
+      <span class="deskbar__spacer"></span>
+      <div class="deskbar__harness" role="group" data-i18n-attr="aria-label:app.harness" data-no-l10n>
+        <span id="win-size-label" data-i18n="app.harness.window"></span>
+        <div class="segmented" role="radiogroup" aria-labelledby="win-size-label" id="win-size" data-ui="segmented">
+          <button type="button" class="segmented__option" role="radio" aria-checked="false" data-value="min" data-i18n="app.harness.min"></button>
+          <button type="button" class="segmented__option" role="radio" aria-checked="true" data-value="default" data-i18n="app.harness.default"></button>
+          <button type="button" class="segmented__option" role="radio" aria-checked="false" data-value="maximized" data-i18n="app.harness.max"></button>
+        </div>
+        <button type="button" class="btn btn--sm" id="simulate-btn"><span class="btn__label" data-i18n="app.harness.simulate"></span><i data-icon="chevron-down" data-size="sm"></i></button>
+        <a href="showcase.html" data-i18n="app.harness.showcase"></a>
+        <span><kbd class="kbd">Ctrl</kbd> <kbd class="kbd">`</kbd></span>
+      </div>
+    </div>
+
+    <div class="desktop__area" id="desktop-area">
+
+      <div class="window" id="window">
+        <header class="titlebar" id="titlebar"></header>
+        <div class="banners" id="banners"></div>
+
+        <div class="workspace" id="workspace">
+
+          <aside class="rail rail--left" id="rail-left" data-i18n-attr="aria-label:app.rail.left">
+            <div class="rail__bar" id="rail-left-bar" role="toolbar" aria-orientation="vertical" data-i18n-attr="aria-label:app.rail.left" hidden></div>
+            <div class="rail__panels split split--vertical" id="rail-left-panels">
+              <section class="panel split__pane" id="panel-1" data-panel="p1" aria-labelledby="panel-1-title">
+                <div class="panel__header">
+                  <button type="button" class="panel__toggle" aria-expanded="true"><i data-icon="chevron-down" data-size="sm" class="panel__chevron"></i><span class="panel__title" id="panel-1-title" data-i18n="app.panel.p1"></span></button>
+                  <span class="badge badge--count" id="panel-1-count" data-no-l10n></span>
+                  <div class="panel__actions"><button type="button" class="btn btn--ghost btn--icon btn--sm" data-cmd="add-project" data-i18n-attr="aria-label:cmd.add-project;data-tooltip:cmd.add-project"><i data-icon="plus" data-size="sm"></i></button></div>
+                </div>
+                <div class="panel__body" id="panel-1-body"></div>
+              </section>
+              <div class="splitter" id="split-left-panels"></div>
+              <section class="panel split__pane split__pane--fill" id="panel-2" data-panel="p2" aria-labelledby="panel-2-title">
+                <div class="panel__header">
+                  <button type="button" class="panel__toggle" aria-expanded="true"><i data-icon="chevron-down" data-size="sm" class="panel__chevron"></i><span class="panel__title" id="panel-2-title" data-i18n="app.panel.p2"></span></button>
+                  <span class="badge badge--count" id="panel-2-count" data-no-l10n></span>
+                  <div class="panel__actions"><button type="button" class="btn btn--ghost btn--icon btn--sm" data-cmd="spawn-agent" data-tooltip-kbd="key:spawn-agent" data-i18n-attr="aria-label:cmd.spawn-agent;data-tooltip:cmd.spawn-agent"><i data-icon="plus" data-size="sm"></i></button></div>
+                </div>
+                <div class="panel__body" id="panel-2-body"></div>
+              </section>
+            </div>
+          </aside>
+          <div class="splitter" id="split-rail-left"></div>
+
+          <main class="stage" id="stage" tabindex="-1" data-i18n-attr="aria-label:app.stage">
+            <div class="toolbar stage__bar" role="toolbar" id="stage-bar" data-i18n-attr="aria-label:app.stage.bar"></div>
+            <div class="stage__body" id="stage-body">
+              <section class="graph" id="graph" data-i18n-attr="aria-label:app.graph"></section>
+              <div class="splitter" id="split-graph" hidden></div>
+              <div class="stripwrap" id="stripwrap" hidden>
+                <div class="panemap" id="panemap" role="toolbar" data-i18n-attr="aria-label:app.panemap" hidden></div>
+                <div class="strip" id="strip" role="group" data-i18n-attr="aria-label:app.strip"></div>
+              </div>
+            </div>
+            <form class="router" id="router" autocomplete="off" novalidate>
+              <label class="sr-only" for="router-input" data-i18n="app.router.label"></label>
+              <div class="router__main">
+                <!-- Suggestions for @project and /command; the line under them names the target of a !command. -->
+                <div class="router__popup" id="router-popup" role="listbox" data-i18n-attr="aria-label:app.router.suggestions" hidden></div>
+                <p class="router__note" id="router-note" role="status" hidden></p>
+                <div class="input-wrap router__field">
+                  <i data-icon="enter" data-size="sm"></i>
+                  <input class="input" id="router-input" type="text" role="combobox" aria-expanded="false" aria-controls="router-popup" aria-autocomplete="list" spellcheck="false" autocapitalize="off" aria-describedby="router-hint router-note" data-i18n-attr="placeholder:app.router.placeholder">
+                  <kbd class="kbd" data-key="router"></kbd>
+                </div>
+              </div>
+              <span class="sr-only" id="router-hint" data-i18n="app.router.hint"></span>
+              <button type="submit" class="btn" data-i18n="app.router.send"></button>
+            </form>
+          </main>
+
+          <div class="splitter" id="split-rail-right"></div>
+          <aside class="rail rail--right" id="rail-right" data-i18n-attr="aria-label:app.rail.right">
+            <div class="rail__bar" id="rail-right-bar" role="toolbar" aria-orientation="vertical" data-i18n-attr="aria-label:app.rail.right" hidden></div>
+            <div class="rail__panels split split--vertical" id="rail-right-panels">
+              <section class="panel split__pane" id="panel-3" data-panel="p3" aria-labelledby="panel-3-title">
+                <div class="panel__header">
+                  <button type="button" class="panel__toggle" aria-expanded="true"><i data-icon="chevron-down" data-size="sm" class="panel__chevron"></i><span class="panel__title" id="panel-3-title" data-i18n="app.panel.p3"></span></button>
+                </div>
+                <div class="panel__body" id="panel-3-body"></div>
+              </section>
+              <div class="splitter" id="split-right-panels"></div>
+              <section class="panel split__pane split__pane--fill" id="panel-4" data-panel="p4" aria-labelledby="panel-4-title">
+                <div class="panel__header">
+                  <button type="button" class="panel__toggle" aria-expanded="true"><i data-icon="chevron-down" data-size="sm" class="panel__chevron"></i><span class="panel__title" id="panel-4-title" data-i18n="app.panel.p4"></span></button>
+                  <span class="badge badge--danger badge--count" id="panel-4-count" data-no-l10n></span>
+                </div>
+                <div class="panel__body" id="panel-4-body"></div>
+              </section>
+            </div>
+          </aside>
+
+        </div>
+
+        <footer class="statusbar" id="statusbar" data-i18n-attr="aria-label:app.statusbar"></footer>
+      </div>
+
+      <!-- Shown while the window is minimized or closed. -->
+      <div class="desktop__closed empty" id="desktop-closed" hidden></div>
+    </div>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/strings.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/screens/panels.js"></script>
+  <script src="js/screens/graph.js"></script>
+  <script src="js/screens/board.js"></script>
+  <script src="js/screens/router.js"></script>
+  <script src="js/screens/dialogs.js"></script>
+</body>
+</html>
