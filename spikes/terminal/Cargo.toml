@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# T-004 spike. Its own workspace: nothing in the main workspace depends on it.
+[workspace]
+
+[package]
+name = "talos-terminal-spike"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+libc = "0.2"
+signal-hook = "0.3"
