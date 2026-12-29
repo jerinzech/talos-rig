@@ -42,7 +42,7 @@ Make the repository a proper Apache-2.0 open-source project.
 
 - What was done:
   1. `LICENSE` downloaded from https://www.apache.org/licenses/LICENSE-2.0.txt. Note: it first entered `master` through the owner's auto-commit 86bb05b, which picked up the downloaded file from the working folder; the content is the unmodified official text.
-  2. `NOTICE` names Talos (talos-rig) and the repository. **The copyright holder is not stated anywhere in the repository**, so NOTICE carries the marked line `[COPYRIGHT HOLDER: to be confirmed by the owner]`.
+  2. `NOTICE` names Talos (talos-rig) and the repository. The copyright holder is not stated anywhere in the repository; at the owner's request NOTICE has no copyright line, only a TODO at the end.
   3. `README.md` added: what Talos is (from PRODUCT.md), state, build commands, issues on GitHub, the names line.
   4. Header convention: an SPDX line (`SPDX-License-Identifier: Apache-2.0`) in the file's comment form, written into AGENTS.md Conventions and applied to `lib.rs`, the two Swift files, and every JavaScript and CSS file under `design/` (after the `#!` line where one exists).
   5. `license = "Apache-2.0"` in `crates/talos-rig-core/Cargo.toml`, the only crate manifest.
