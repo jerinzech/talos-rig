@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /* Minimal Chrome DevTools Protocol driver for prototype QA.
    Development aid only; the prototype itself has no tooling or dependencies.
    Usage: const b = await require("./cdp").launch({ width: 1440, height: 900 }); */

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /* ==========================================================================
    Talos screens: Settings, Add Project, permission help, release notes
    (phase 3)

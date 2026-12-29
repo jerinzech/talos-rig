@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /* ==========================================================================
    Showcase page script
    Builds the repetitive specimens from small data tables and wires the live

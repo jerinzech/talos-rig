@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
 /* Regenerates the token tables in prototype/HANDOFF.md from tokens.css, so
    the handoff can never drift from the source of truth. Development aid. */
 const fs = require("fs");

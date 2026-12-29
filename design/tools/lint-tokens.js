@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
 /* Flags hard-coded values in base.css, components.css, app.css and screens.css.
    Everything visual must come from tokens.css. Development aid only. */
 const fs = require("fs");

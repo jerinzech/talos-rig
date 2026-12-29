@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /* Phase 1 QA: loads showcase.html in headless Chrome, checks for errors,
    exercises keyboard behaviour and captures screenshots. */
 const path = require("path");

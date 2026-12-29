@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /* Phase 3 QA: the screens. Loads index.html in headless Chrome and exercises
    the four panels, the graph extras, the pane map, the board, the router,
    Settings, Add Project and every screen state. Screenshots go to .qa/.
