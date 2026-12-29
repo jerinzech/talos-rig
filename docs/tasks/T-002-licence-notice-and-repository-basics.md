@@ -1,7 +1,7 @@
 # T-002 Licence, notice and repository basics
 
-- State: todo
-- Claimed by: —
+- State: claimed
+- Claimed by: Perplexity Computer
 - Milestone: M0
 - Depends on: T-001
 - Suggested role: executor
