@@ -31,10 +31,10 @@ The role is the function best suited to the task (see GLOSSARY): `planner` for r
 |---|---|---|---|---|---|
 | [T-001](T-001-reconcile-this-context-with-the-repository.md) | Reconcile this context with the repository | M0 | — | planner | done |
 | [T-002](T-002-licence-notice-and-repository-basics.md) | Licence, notice and repository basics | M0 | T-001 | executor | review |
-| [T-003](T-003-continuous-integration.md) | Continuous integration | M0 | T-001 | executor | todo |
+| [T-003](T-003-continuous-integration.md) | Continuous integration | M0 | T-001 | executor | claimed |
 | [T-004](T-004-spike-terminal-embedding-and-who-owns-the-pty.md) | Spike: terminal embedding and who owns the PTY | M0 | T-001 | planner | todo |
 | [T-005](T-005-spike-what-each-harness-cli-allows.md) | Spike: what each harness CLI allows | M0 | T-001 | planner | todo |
-| [T-006](T-006-core-process-and-interface.md) | Core process and interface | M0 | T-003 | executor | todo |
+| [T-006](T-006-core-process-and-interface.md) | Core process and interface | M0 | T-003 | executor | claimed |
 | [T-007](T-007-data-model-and-storage.md) | Data model and storage | M0 | T-006 | executor | todo |
 | [T-008](T-008-event-bus.md) | Event bus | M0 | T-007 | executor | todo |
 | [T-009](T-009-performance-data-set-and-mock-mode.md) | Performance data set and mock mode | M0 | T-007 | executor | todo |
@@ -65,7 +65,7 @@ The role is the function best suited to the task (see GLOSSARY): `planner` for r
 | [T-034](T-034-credentials-and-what-leaves-the-machine.md) | Credentials and what leaves the machine | M3 | T-032 | executor | todo |
 | [T-035](T-035-skills.md) | Skills | M3 | T-032 | executor | todo |
 | [T-036](T-036-setup-check.md) | Setup check | M3 | T-005, T-010 | executor | todo |
-| [T-037](T-037-packaging-signing-updates-and-homebrew.md) | Packaging, signing, updates and Homebrew | M3 | T-003 | executor | todo |
+| [T-037](T-037-packaging-signing-updates-and-homebrew.md) | Packaging, signing, updates and Homebrew | M3 | T-003 | executor | claimed |
 | [T-038](T-038-approval-rules.md) | Approval rules | M3 | T-022, T-023 | executor | todo |
 | [T-039](T-039-stop-everything.md) | Stop everything | M3 | T-021 | executor | todo |
 | [T-040](T-040-fallback-and-choosing-a-function-from-a-card.md) | Fallback and choosing a function from a card | M3 | T-032, T-026 | executor | todo |
