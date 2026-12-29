@@ -56,14 +56,13 @@ jobs:
 
   macos-app:
     name: macOS app
-    runs-on: macos-26
+    # The project uses the Xcode 27 project format (project.xcproj); macos-26 only has Xcode 26.
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
-      - name: Select the newest Xcode
+      - name: Select Xcode 27.3 (the version T-001 verified)
         run: |
-          xcode=$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)
-          echo "Using $xcode"
-          sudo xcode-select -s "$xcode"
+          sudo xcode-select -s /Applications/Xcode_27.3.app
           xcodebuild -version
       - run: >
           xcodebuild -project apps/TalosMac/TalosMac.xcodeproj -scheme TalosMac

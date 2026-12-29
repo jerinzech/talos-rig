@@ -79,6 +79,8 @@ The owner's latest instruction, then `docs/DECISIONS.md`, then `docs/REQUIREMENT
 
 Verified by T-001 on macOS (arm64) with rustc/cargo 1.100.0, Xcode 27.3, Node 26.15 and Google Chrome. Run from the repository root (`talos-rig`). All passed.
 
+- **Everything CI checks, in one command:** `scripts/check.sh` (add `--no-app` to skip the macOS app). CI is `.github/workflows/ci.yml` and runs on every push and pull request.
+- Licence headers: `scripts/check-headers.sh`. Secrets in Git history: `scripts/check-secrets.sh` (gitleaks; fetched into `target/tools/` if it is not installed).
 - Core build: `cargo build --workspace`
 - Core tests: `cargo test --workspace`
 - Format check: `cargo fmt --all --check`
