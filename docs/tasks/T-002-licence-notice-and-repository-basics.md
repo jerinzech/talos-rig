@@ -1,6 +1,6 @@
 # T-002 Licence, notice and repository basics
 
-- State: review
+- State: done
 - Claimed by: Perplexity Computer
 - Milestone: M0
 - Depends on: T-001
@@ -51,4 +51,4 @@ Make the repository a proper Apache-2.0 open-source project.
 - Decisions proposed (for the owner): name the copyright holder for NOTICE (for example your legal name, or "The Talos authors").
 - Questions added to OPEN-QUESTIONS.md: none.
 - Files changed: LICENSE, NOTICE, README.md, AGENTS.md, crates/talos-rig-core/Cargo.toml, crates/talos-rig-core/src/lib.rs, apps/TalosMac/TalosMac/{MyApp,ContentView}.swift, design/**/*.js, design/**/*.css, docs/tasks/T-002 and README.
-- Reviewer and verdict: pending.
+- Reviewer and verdict: accepted by the owner on 2026-12-29 ("proceed").
