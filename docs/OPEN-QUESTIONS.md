@@ -72,7 +72,7 @@ D-022 says "tools Talos offers to every harness". The assumed mechanism is a loc
 ### OQ-12 Who owns the PTY
 D-008 (sessions survive quitting the app) means the core must own each PTY. D-005 embeds Ghostty in the app. How an embedded Ghostty surface attaches to a PTY owned by another process is not verified.
 **Default in force:** none. T-004 answers it before any session code is written.
-**Found by T-004 (2026-12-29):** both decisions can hold. Upstream Ghostty surfaces always start their own command in their own PTY (no manual I/O upstream), so the core owns the real PTY and the surface runs an attach client that relays bytes and size. Proven in `spikes/terminal/` and in the real Ghostty 1.4.0 app; relay adds about 0.01 to 0.02 ms. Proposed decision text in `docs/research/terminal-embedding.md`. Not yet shown: a GhosttyKit surface inside Talos's own window (needs Zig 0.17 and Xcode's Metal Toolchain; owner's consent for the toolchain).
+**Found by T-004 (2026-12-29):** both decisions can hold. Upstream Ghostty surfaces always start their own command in their own PTY (no manual I/O upstream), so the core owns the real PTY and the surface runs an attach client that relays bytes and size. Proven in `spikes/terminal/` and in the real Ghostty 1.4.0 app; relay adds about 0.01 to 0.02 ms. Proposed decision text in `docs/research/terminal-embedding.md`. Also shown with a GhosttyKit surface inside a SwiftUI window (`spikes/terminal/swiftui/`): same shell across app restarts, resize reaches the shell.
 **Blocks:** T-011, T-012.
 
 ### OQ-13 Orchestrator per project

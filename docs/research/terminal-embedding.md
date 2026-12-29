@@ -4,7 +4,7 @@ Answers OQ-12. Written 2026-12-29 on macOS 26 (arm64), Xcode 27.3, Ghostty 1.4.0
 
 ## Short answer
 
-D-005 and D-008 can both hold. **The core owns the PTY; each Ghostty surface runs a tiny attach client as its command.** The client relays bytes and window size to the core over a local socket, the way `tmux attach` does. Upstream, unmodified Ghostty works this way today. Proven with running code: the shell survives the window and the app quitting, a new window gets the same shell and its output, resize reaches the shell, and the relay adds about 0.01 to 0.02 ms of input latency.
+D-005 and D-008 can both hold. **The core owns the PTY; each Ghostty surface runs a tiny attach client as its command.** The client relays bytes and window size to the core over a local socket, the way `tmux attach` does. Upstream, unmodified Ghostty works this way today. Proven with running code, including a Ghostty surface inside a SwiftUI window: the shell survives the window and the app quitting, a new window gets the same shell and its output, resize reaches the shell, and the relay adds about 0.01 to 0.02 ms of input latency.
 
 ## What libghostty offers today
 
@@ -44,7 +44,15 @@ Sources relied on, with the versions they describe:
 
 **In the real Ghostty 1.4.0 app** (a separate instance, `open -n -a Ghostty --args --command=talos-attach`): Ghostty ran the client through macOS `login`; the core's shell took Ghostty's window size (126x75, from the default 80x24); the Ghostty instance was quit and the shell (same pid) kept running and writing; a second Ghostty instance attached to the same shell. Ghostty's macOS app is itself a SwiftUI app on the embedding API in `ghostty.h`, so a GhosttyKit surface inside Talos takes the same code path.
 
-**Not yet done in this spike:** a Ghostty surface inside Talos's own SwiftUI window. Building GhosttyKit needs Zig 0.17.0 (can live in `target/tools/`) and Xcode's Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`), which changes the Xcode install and needs the owner's consent. Keystrokes and screenshots of the Ghostty window could not be automated either: the machine does not give this session accessibility or screen-recording permission, so the in-Ghostty test used the shell's own log instead.
+**In Talos's own SwiftUI window** (`spikes/terminal/swiftui/`): GhosttyKit built from upstream `de9e64492` with Zig 0.17.0 and Xcode 27.3 (unmodified; 2.5 min build), embedded through `ghostty.h` in an `NSViewRepresentable`, surface command `talos-attach`. Checked by reading the surface's own screen text (`ghostty_surface_read_text`), since this session has no screen-recording or accessibility permission:
+
+| Check | Result |
+|---|---|
+| First app run types `export PROOF=survives; echo first-run shell=$$` through Ghostty's input path, then quits | Screen showed `first-run shell=60421`; after the app quit, the core (pid 60420) and the shell kept running |
+| Second app run types `echo second-run shell=$$ $PROOF` | Screen showed the first run's output (replayed) and `second-run shell=60421 survives`: same shell, same state |
+| Window resized to 600x300 pt, then 1200x700 pt; `stty size` typed | Shell saw 24x112 then 17x74, and 17x74 then 39x149 (rows x cols) |
+
+Build notes: Zig's own HTTPS client failed on this machine (`TlsInitializationFailed`), so `build.sh` downloads Ghostty's dependencies with curl and lets Zig unpack them from local files, the same way Ghostty's `nix/build-support/fetch-zig-cache.sh` works for offline builds.
 
 ## Recommended design
 
@@ -64,7 +72,8 @@ Sources relied on, with the versions they describe:
 ## Risks
 
 - Ghostty's embedding API is not versioned like libghostty-vt; GhosttyKit must be pinned to a commit and rebuilt deliberately.
-- Building GhosttyKit needs Zig 0.17 and the Metal Toolchain on every build machine and in CI (the `xcode-27` runner has Xcode 27; the Metal Toolchain download must be checked there).
+- Building GhosttyKit needs Zig 0.17 and the Metal Toolchain on every build machine and in CI (the `xcode-27` runner has Xcode 27; the Metal Toolchain download must be checked there). Zig's TLS client failed here; the curl-then-unpack route works.
+- GhosttyKit is a static library of about 100+ MB per architecture; build once per pinned commit and cache it.
 - Features that depend on Ghostty knowing the child process (for example "is a process running" on close) see only the attach client; Talos's own close prompts must ask the core.
 - Screen restore through a snapshot depends on libghostty-vt's snapshot staying faithful for every program; test with full-screen TUIs (the harness CLIs themselves) in T-011.
 
