@@ -1,0 +1,441 @@
+/* ==========================================================================
+   Talos base: reset, typography, focus, layout primitives, utilities.
+   Uses tokens.css only. Logical properties throughout for RTL readiness.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Reset
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Respects the browser / OS default size, multiplied by the test scale. */
+  font-size: calc(100% * var(--text-scale));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  block-size: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-wrap: break-word;
+}
+
+/* Any element can open its own theme scope (used by the showcase matrix). */
+[data-theme] {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-canvas);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote,
+pre {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  cursor: default; /* macOS convention: only links get the pointing hand */
+}
+
+img,
+svg {
+  display: block;
+  max-inline-size: 100%;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Typography
+   -------------------------------------------------------------------------- */
+h1,
+.text-3xl {
+  font-size: var(--text-3xl);
+  line-height: var(--leading-3xl);
+  font-weight: var(--weight-semibold);
+}
+
+h2,
+.text-2xl {
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: var(--weight-semibold);
+}
+
+h3,
+.text-xl {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: var(--weight-semibold);
+}
+
+h4,
+.text-lg {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.text-md {
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+}
+
+.text-sm,
+small {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.text-xs {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+p {
+  max-inline-size: var(--measure);
+}
+
+a {
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  text-underline-offset: var(--space-0-5);
+  cursor: pointer;
+}
+
+a:hover {
+  text-decoration-thickness: var(--border-2);
+}
+
+code,
+pre,
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+code {
+  padding-inline: var(--space-1);
+  border: var(--border-1) solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-sunken);
+}
+
+hr {
+  block-size: var(--border-1);
+  margin: 0;
+  border: 0;
+  background-color: var(--color-border-subtle);
+}
+
+::selection {
+  color: var(--color-text-primary);
+  background-color: var(--color-accent-subtle);
+}
+
+/* Caps label: panel titles, table group headers. */
+.caps {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.wordmark {
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wordmark);
+  text-transform: uppercase;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Data strings (PTY devices, sizes, paths, branches) never reorder in RTL. */
+.mono,
+.ltr,
+code,
+kbd {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.text-primary { color: var(--color-text-primary); }
+.text-secondary { color: var(--color-text-secondary); }
+.text-tertiary { color: var(--color-text-tertiary); }
+.text-accent { color: var(--color-accent-text); }
+.text-danger { color: var(--color-danger-text); }
+.text-warning { color: var(--color-warning-text); }
+.text-success { color: var(--color-success-text); }
+
+/* --------------------------------------------------------------------------
+   3. Focus
+   One ring for everything. Inside clipped containers use .focus-inset.
+   -------------------------------------------------------------------------- */
+:focus {
+  outline: none;
+}
+
+:focus-visible,
+.is-focus {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.focus-inset:focus-visible,
+.focus-inset.is-focus {
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+/* Keep a focused element clear of sticky headers (WCAG 2.2, 2.4.11). */
+:target,
+:focus {
+  scroll-margin-block: var(--space-10);
+}
+
+/* --------------------------------------------------------------------------
+   4. Scrollbars
+   -------------------------------------------------------------------------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+/* --------------------------------------------------------------------------
+   5. Icons
+   Inline SVG, 16x16 grid, stroked with currentColor. Sprite in js/icons.js.
+   -------------------------------------------------------------------------- */
+.icon {
+  flex: none;
+  inline-size: var(--icon-md);
+  block-size: var(--icon-md);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+.icon--xs { inline-size: var(--icon-xs); block-size: var(--icon-xs); }
+.icon--sm { inline-size: var(--icon-sm); block-size: var(--icon-sm); }
+.icon--lg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+.icon--xl { inline-size: var(--icon-xl); block-size: var(--icon-xl); }
+
+/* Directional icons (chevrons, arrows, undo) mirror in RTL. */
+[dir="rtl"] .icon--flip {
+  transform: scaleX(-1);
+}
+
+.logo {
+  flex: none;
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
+  color: var(--color-text-primary);
+}
+
+.logo__ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--logo-stroke);
+  stroke-linecap: round;
+}
+
+.logo__block {
+  fill: var(--signal-live);
+}
+
+/* --------------------------------------------------------------------------
+   6. Layout primitives
+   -------------------------------------------------------------------------- */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+  min-inline-size: 0;
+}
+
+.stack--xs { gap: var(--space-1); }
+.stack--sm { gap: var(--space-2); }
+.stack--lg { gap: var(--space-6); }
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.cluster--lg { gap: var(--space-4); }
+.cluster--start { align-items: flex-start; }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.grow {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-inline-size: 0;
+}
+
+/* Names, paths and other data keep their own left-to-right order in an RTL
+   layout. Without this, a clipped name loses its beginning instead of its
+   end. The text still sits on the start (right) side of its box. */
+[dir="rtl"] .truncate[data-no-l10n],
+[dir="rtl"] .list__title[data-no-l10n],
+[dir="rtl"] .list__sub:has(> [data-no-l10n]),
+[dir="rtl"] .node__name[data-no-l10n] {
+  direction: ltr;
+  text-align: right;
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: var(--space-px);
+  block-size: var(--space-px);
+  margin: calc(var(--space-px) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: var(--z-tooltip);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-on-action);
+  background-color: var(--color-action);
+  transform: translateY(calc(-100% - var(--space-4)));
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* While a splitter or node is being dragged. */
+.is-resizing,
+.is-resizing * {
+  user-select: none !important;
+}
+
+.is-resizing--x,
+.is-resizing--x * {
+  cursor: col-resize !important;
+}
+
+.is-resizing--y,
+.is-resizing--y * {
+  cursor: row-resize !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. Reduced motion
+   Token durations already drop to 0. This also stops looping animations.
+   -------------------------------------------------------------------------- */
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) *,
+  :root:not([data-motion="full"]) *::before,
+  :root:not([data-motion="full"]) *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Forced colours (Windows contrast themes)
+   Focus is drawn in the text colour so it stays distinct from selection,
+   which uses Highlight (components.css, section 30).
+   -------------------------------------------------------------------------- */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: CanvasText;
+  }
+
+  .icon {
+    stroke: currentColor;
+  }
+}

@@ -1,0 +1,787 @@
+/* ==========================================================================
+   Talos design tokens
+   --------------------------------------------------------------------------
+   Every visual value in the prototype comes from this file. base.css and
+   components.css may only use var(--token) references.
+
+   Rules
+   1. Colour is a signal. Surfaces, text, borders and primary actions are
+      neutral ("graphite"). Hue appears only for:
+        accent  (indigo) = live output, focus, where your input goes
+        danger  (red)    = needs you: pending approval, error
+        warning (amber)  = running / caution
+        success (green)  = completed
+   2. Anything that holds text is sized in rem so it follows OS / browser
+      text scaling. Gaps and layout widths are in px on a 4px grid so the
+      chrome does not balloon when text grows.
+   3. Platform, theme, density, motion and text scale are attribute scopes. They can
+      be set on <html> or on any subtree (see .theme-scope in base.css).
+
+   Scopes
+     [data-platform="macos" | "windows" | "linux"]
+     [data-theme="light" | "dark" | "high-contrast"]
+     [data-density="comfortable" | "compact"]
+     [data-motion="full" | "reduced"]
+     [data-text-scale="100" | "125" | "150"]
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Theme: light (default)
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --color-surface-canvas: #efeeea;   /* window background, rails */
+  --color-surface-panel: #faf9f7;    /* panels, centre stage */
+  --color-surface-raised: #ffffff;   /* cards, nodes, inputs */
+  --color-surface-sunken: #f4f3ef;   /* graph canvas, wells, table header */
+  --color-surface-hover: #e9e7e1;    /* hover fill */
+  --color-surface-active: #dddad3;   /* pressed fill */
+  --color-surface-selected: #e4e2db; /* selected row / item */
+  --color-surface-overlay: #ffffff;  /* menus, dialogs, palette, toasts */
+  --color-surface-inverse: #1b1a17;  /* tooltips */
+  --color-scrim: rgb(27 26 23 / 0.36);
+
+  /* Text */
+  --color-text-primary: #1b1a17;
+  --color-text-secondary: #4d4b45;
+  --color-text-tertiary: #615e56;
+  --color-text-disabled: #a09d94;
+  --color-text-inverse: #faf9f7;
+
+  /* Borders */
+  --color-border-subtle: #e2e0d9;
+  --color-border-default: #cfccc4;
+  --color-border-strong: #85827a;
+
+  /* Focus */
+  --color-focus: #4543d6;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  /* Action: neutral primary buttons */
+  --color-action: #1b1a17;
+  --color-action-hover: #35332e;
+  --color-action-active: #000000;
+  --color-on-action: #ffffff;
+
+  /* Accent: indigo. Live output, focus, links. */
+  --color-accent: #4543d6;
+  --color-accent-hover: #3836be;
+  --color-accent-active: #2d2ba3;
+  --color-on-accent: #ffffff;
+  --color-accent-text: #3d3bc6;
+  --color-accent-subtle: #ecebfb;
+  --color-accent-border: #b4b3ee;
+
+  /* Danger: red. Needs you. */
+  --color-danger: #c0352b;
+  --color-danger-hover: #a82c23;
+  --color-danger-active: #8f241c;
+  --color-on-danger: #ffffff;
+  --color-danger-text: #a3271e;
+  --color-danger-subtle: #fbe9e6;
+  --color-danger-border: #e8aca5;
+
+  /* Warning: amber. Running, caution. */
+  --color-warning: #a06c00;
+  --color-on-warning: #ffffff;
+  --color-warning-text: #7a5200;
+  --color-warning-subtle: #f8edd0;
+  --color-warning-border: #dec076;
+
+  /* Success: green. Completed. */
+  --color-success: #26804e;
+  --color-on-success: #ffffff;
+  --color-success-text: #1d6b40;
+  --color-success-subtle: #e2f2e8;
+  --color-success-border: #a3d2b5;
+
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgb(27 26 23 / 0.06), 0 2px 6px rgb(27 26 23 / 0.06);
+  --shadow-2: 0 2px 4px rgb(27 26 23 / 0.06), 0 8px 24px rgb(27 26 23 / 0.12);
+  --shadow-3: 0 4px 8px rgb(27 26 23 / 0.08), 0 24px 56px rgb(27 26 23 / 0.2);
+  --overlay-border-width: 1px;
+  --overlay-border-color: #cfccc4;
+
+  /* Graph canvas */
+  --graph-dot: #d6d3cb;
+  --graph-edge: #85827a;
+
+  /* Terminal surfaces: dark charcoal in light and dark themes */
+  --term-bg: #141412;
+  --term-bg-raised: #1e1e1b;
+  --term-fg: #dad7cf;
+  --term-dim: #9a968c;
+  --term-border: #34342f;
+  --term-selection: #3a3964;
+  --term-cursor: #8e8cff;
+  --term-red: #f28b82;
+  --term-green: #86d9a0;
+  --term-yellow: #e8c468;
+  --term-blue: #8fb4ff;
+  --term-magenta: #d3a6f5;
+  --term-cyan: #7fd6e0;
+  --term-diff-add-bg: #1b3324;
+  --term-diff-del-bg: #3b1f1c;
+  --term-focus: #a9a8ff;
+
+  /* Window chrome simulation (traffic lights). Decorative only. */
+  --chrome-close: #ec6a5e;
+  --chrome-minimize: #f4bf4f;
+  --chrome-zoom: #61c554;
+  --chrome-inactive: #cfccc4;
+  --chrome-desktop: #d9d6ce;         /* area behind the simulated window */
+}
+
+/* --------------------------------------------------------------------------
+   2. Theme: dark
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-surface-canvas: #121210;
+  --color-surface-panel: #191917;
+  --color-surface-raised: #21211e;
+  --color-surface-sunken: #151513;
+  --color-surface-hover: #2a2a26;
+  --color-surface-active: #35352f;
+  --color-surface-selected: #30302b;
+  --color-surface-overlay: #252522;
+  --color-surface-inverse: #edebe6;
+  --color-scrim: rgb(0 0 0 / 0.56);
+
+  --color-text-primary: #edebe6;
+  --color-text-secondary: #bcb9b1;
+  --color-text-tertiary: #a4a198;
+  --color-text-disabled: #65635c;
+  --color-text-inverse: #191917;
+
+  --color-border-subtle: #2a2a26;
+  --color-border-default: #3c3c36;
+  --color-border-strong: #7d7a71;
+
+  --color-focus: #a9a8ff;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  --color-action: #edebe6;
+  --color-action-hover: #ffffff;
+  --color-action-active: #d3d0c9;
+  --color-on-action: #121210;
+
+  --color-accent: #8e8cff;
+  --color-accent-hover: #a3a1ff;
+  --color-accent-active: #7b79f2;
+  --color-on-accent: #0d0c2b;
+  --color-accent-text: #a9a8ff;
+  --color-accent-subtle: #25244d;
+  --color-accent-border: #4d4ba6;
+
+  --color-danger: #f0766a;
+  --color-danger-hover: #f58d82;
+  --color-danger-active: #e0635a;
+  --color-on-danger: #1c0806;
+  --color-danger-text: #ff9a8f;
+  --color-danger-subtle: #3a1c19;
+  --color-danger-border: #7d362f;
+
+  --color-warning: #e0ae35;
+  --color-on-warning: #1f1600;
+  --color-warning-text: #eec25a;
+  --color-warning-subtle: #332a12;
+  --color-warning-border: #6e5a1f;
+
+  --color-success: #4cbb7b;
+  --color-on-success: #06200f;
+  --color-success-text: #7fd6a0;
+  --color-success-subtle: #17301f;
+  --color-success-border: #2f6b45;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 2px 6px rgb(0 0 0 / 0.3);
+  --shadow-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.45);
+  --shadow-3: 0 4px 8px rgb(0 0 0 / 0.45), 0 24px 56px rgb(0 0 0 / 0.6);
+  --overlay-border-width: 1px;
+  --overlay-border-color: #3c3c36;
+
+  --graph-dot: #2e2e29;
+  --graph-edge: #7d7a71;
+
+  --term-bg: #0e0e0c;
+  --term-bg-raised: #191917;
+  --term-fg: #dad7cf;
+  --term-dim: #9a968c;
+  --term-border: #2e2e29;
+  --term-selection: #3a3964;
+  --term-cursor: #8e8cff;
+  --term-red: #f28b82;
+  --term-green: #86d9a0;
+  --term-yellow: #e8c468;
+  --term-blue: #8fb4ff;
+  --term-magenta: #d3a6f5;
+  --term-cyan: #7fd6e0;
+  --term-diff-add-bg: #1b3324;
+  --term-diff-del-bg: #3b1f1c;
+  --term-focus: #a9a8ff;
+
+  --chrome-close: #ec6a5e;
+  --chrome-minimize: #f4bf4f;
+  --chrome-zoom: #61c554;
+  --chrome-inactive: #3c3c36;
+  --chrome-desktop: #060605;
+}
+
+/* --------------------------------------------------------------------------
+   3. Theme: high contrast
+   Mirrors macOS "Increase Contrast": opaque surfaces, no shadows, every
+   boundary drawn with a border, text at 7:1 or better.
+   -------------------------------------------------------------------------- */
+[data-theme="high-contrast"] {
+  color-scheme: dark;
+
+  --color-surface-canvas: #000000;
+  --color-surface-panel: #000000;
+  --color-surface-raised: #000000;
+  --color-surface-sunken: #000000;
+  --color-surface-hover: #262626;
+  --color-surface-active: #3d3d3d;
+  --color-surface-selected: #333333;
+  --color-surface-overlay: #000000;
+  --color-surface-inverse: #ffffff;
+  --color-scrim: rgb(0 0 0 / 0.8);
+
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #ebebeb;
+  --color-text-tertiary: #d1d1d1;
+  --color-text-disabled: #8f8f8f;
+  --color-text-inverse: #000000;
+
+  --color-border-subtle: #7a7a7a;
+  --color-border-default: #b8b8b8;
+  --color-border-strong: #ffffff;
+
+  --color-focus: #6fe8ff;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  --color-action: #ffffff;
+  --color-action-hover: #e0e0e0;
+  --color-action-active: #c2c2c2;
+  --color-on-action: #000000;
+
+  --color-accent: #b8baff;
+  --color-accent-hover: #d1d2ff;
+  --color-accent-active: #a0a2ff;
+  --color-on-accent: #000000;
+  --color-accent-text: #c9cbff;
+  --color-accent-subtle: #1c1d52;
+  --color-accent-border: #b8baff;
+
+  --color-danger: #ff8f85;
+  --color-danger-hover: #ffaba3;
+  --color-danger-active: #ff776b;
+  --color-on-danger: #000000;
+  --color-danger-text: #ffa39b;
+  --color-danger-subtle: #4a1410;
+  --color-danger-border: #ff8f85;
+
+  --color-warning: #ffd95c;
+  --color-on-warning: #000000;
+  --color-warning-text: #ffe07a;
+  --color-warning-subtle: #3d3000;
+  --color-warning-border: #ffd95c;
+
+  --color-success: #7cf0a8;
+  --color-on-success: #000000;
+  --color-success-text: #8ff5b5;
+  --color-success-subtle: #0b3a1e;
+  --color-success-border: #7cf0a8;
+
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+  --overlay-border-width: 2px;
+  --overlay-border-color: #ffffff;
+
+  --graph-dot: #5c5c5c;
+  --graph-edge: #ffffff;
+
+  --term-bg: #000000;
+  --term-bg-raised: #000000;
+  --term-fg: #ffffff;
+  --term-dim: #d1d1d1;
+  --term-border: #b8b8b8;
+  --term-selection: #1c1d52;
+  --term-cursor: #b8baff;
+  --term-red: #ffa39b;
+  --term-green: #8ff5b5;
+  --term-yellow: #ffe07a;
+  --term-blue: #a9c6ff;
+  --term-magenta: #e4c2ff;
+  --term-cyan: #9bebf5;
+  --term-diff-add-bg: #0b3a1e;
+  --term-diff-del-bg: #4a1410;
+  --term-focus: #6fe8ff;
+
+  --chrome-close: #ff8f85;
+  --chrome-minimize: #ffd95c;
+  --chrome-zoom: #7cf0a8;
+  --chrome-inactive: #7a7a7a;
+  --chrome-desktop: #1a1a1a;
+}
+
+/* --------------------------------------------------------------------------
+   4. Signal aliases
+   The app-wide status language. Always paired with a shape and a number.
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme] {
+  --signal-attention: var(--color-danger);
+  --signal-attention-text: var(--color-danger-text);
+  --signal-attention-subtle: var(--color-danger-subtle);
+  --signal-attention-border: var(--color-danger-border);
+
+  --signal-running: var(--color-warning);
+  --signal-running-text: var(--color-warning-text);
+  --signal-running-subtle: var(--color-warning-subtle);
+  --signal-running-border: var(--color-warning-border);
+
+  --signal-done: var(--color-success);
+  --signal-done-text: var(--color-success-text);
+  --signal-done-subtle: var(--color-success-subtle);
+  --signal-done-border: var(--color-success-border);
+
+  --signal-live: var(--color-accent);
+  --signal-idle: var(--color-text-tertiary);
+
+  --graph-edge-live: var(--color-accent);
+}
+
+/* --------------------------------------------------------------------------
+   5. Typography
+   System stacks only: the prototype is offline and the final app is native.
+   These are the macOS defaults; section 13 overrides the stacks and the ramp
+   for Windows and Linux.
+   -------------------------------------------------------------------------- */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Size / line height pairs. px value at 100% text scale in the comment. */
+  --text-xs: 0.6875rem;   /* 11 */
+  --leading-xs: 1rem;     /* 16 */
+  --text-sm: 0.75rem;     /* 12 */
+  --leading-sm: 1rem;     /* 16 */
+  --text-md: 0.8125rem;   /* 13  body default (macOS) */
+  --leading-md: 1.25rem;  /* 20 */
+  --text-lg: 0.9375rem;   /* 15 */
+  --leading-lg: 1.375rem; /* 22 */
+  --text-xl: 1.0625rem;   /* 17 */
+  --leading-xl: 1.5rem;   /* 24 */
+  --text-2xl: 1.375rem;   /* 22 */
+  --leading-2xl: 1.75rem; /* 28 */
+  --text-3xl: 1.75rem;    /* 28 */
+  --leading-3xl: 2.25rem; /* 36 */
+
+  /* Terminal placeholder text. Prototype only: Ghostty sets its own font. */
+  --text-term: 0.75rem;     /* 12 */
+  --leading-term: 1.125rem; /* 18 */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --tracking-normal: 0;
+  --tracking-caps: 0.06em;
+  --tracking-wordmark: 0.16em;
+
+  --measure: 68ch; /* max line length for prose */
+}
+
+/* --------------------------------------------------------------------------
+   6. Spacing (4px grid), radii, borders
+   -------------------------------------------------------------------------- */
+:root {
+  --space-0: 0px;
+  --space-px: 1px;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 999px;
+
+  --border-1: 1px;
+  --border-2: 2px;
+  --border-3: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   7. Motion
+   Panel collapse and focus switches must finish inside 100ms.
+   -------------------------------------------------------------------------- */
+:root,
+[data-motion="full"] {
+  --duration-instant: 0ms;
+  --duration-fast: 80ms;
+  --duration-base: 140ms;
+  --duration-slow: 220ms;
+  --duration-slower: 320ms;
+  --duration-spin: 800ms;
+  --duration-blink: 1100ms;
+  --duration-shimmer: 1400ms;
+  --duration-indeterminate: 1600ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-linear: linear;
+
+  --motion-distance-sm: 4px;
+  --motion-distance-md: 8px;
+  --motion-scale-in: 0.98;
+}
+
+/* Reduced motion: transitions become instant, looping animations stop.
+   Set by the test toolbar, and by the OS preference when no override exists. */
+[data-motion="reduced"] {
+  --duration-fast: 0ms;
+  --duration-base: 0ms;
+  --duration-slow: 0ms;
+  --duration-slower: 0ms;
+  --motion-distance-sm: 0px;
+  --motion-distance-md: 0px;
+  --motion-scale-in: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-slower: 0ms;
+    --motion-distance-sm: 0px;
+    --motion-distance-md: 0px;
+    --motion-scale-in: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Text scale (simulates the OS text size setting)
+   -------------------------------------------------------------------------- */
+:root,
+[data-text-scale="100"] { --text-scale: 1; }
+[data-text-scale="125"] { --text-scale: 1.25; }
+[data-text-scale="150"] { --text-scale: 1.5; }
+
+/* --------------------------------------------------------------------------
+   9. Density
+   Minimum pointer target is 24px in both modes (WCAG 2.2, 2.5.8).
+   -------------------------------------------------------------------------- */
+:root,
+[data-density="comfortable"] {
+  --control-h-sm: 1.5rem;    /* 24 */
+  --control-h-md: 1.75rem;   /* 28 */
+  --control-h-lg: 2.25rem;   /* 36 */
+  --control-pad-x: var(--space-3);
+  --control-pad-x-sm: var(--space-2);
+  --control-gap: var(--space-2);
+
+  --row-h: 2rem;             /* 32  list and tree rows */
+  --row-h-table: 1.75rem;    /* 28  table rows */
+  --row-pad-x: var(--space-3);
+
+  --panel-header-h: 2.25rem; /* 36 */
+  --panel-pad: var(--space-3);
+  --section-gap: var(--space-4);
+  --stack-gap: var(--space-3);
+}
+
+[data-density="compact"] {
+  --control-h-sm: 1.5rem;    /* 24 */
+  --control-h-md: 1.5rem;    /* 24 */
+  --control-h-lg: 2rem;      /* 32 */
+  --control-pad-x: var(--space-2);
+  --control-pad-x-sm: var(--space-1-5);
+  --control-gap: var(--space-1-5);
+
+  --row-h: 1.5rem;           /* 24 */
+  --row-h-table: 1.5rem;     /* 24 */
+  --row-pad-x: var(--space-2);
+
+  --panel-header-h: 1.75rem; /* 28 */
+  --panel-pad: var(--space-2);
+  --section-gap: var(--space-3);
+  --stack-gap: var(--space-2);
+}
+
+/* --------------------------------------------------------------------------
+   10. Icons
+   Inline SVG only, 16x16 grid, stroked with currentColor.
+   -------------------------------------------------------------------------- */
+:root {
+  --icon-xs: 0.75rem;   /* 12 */
+  --icon-sm: 0.875rem;  /* 14 */
+  --icon-md: 1rem;      /* 16 */
+  --icon-lg: 1.25rem;   /* 20 */
+  --icon-xl: 2rem;      /* 32 */
+  --icon-stroke: 1.5;
+  --logo-stroke: 2;     /* on the 24x24 logo grid */
+}
+
+/* --------------------------------------------------------------------------
+   11. Layers
+   -------------------------------------------------------------------------- */
+:root {
+  --z-base: 0;
+  --z-raised: 1;
+  --z-sticky: 10;
+  --z-splitter: 20;
+  --z-banner: 30;
+  --z-popover: 1000;
+  --z-dialog: 1200;
+  --z-palette: 1300;
+  --z-toast: 1400;
+  --z-tooltip: 1500;
+  --z-test-toolbar: 1600;
+}
+
+/* --------------------------------------------------------------------------
+   12. Component and shell sizes
+   -------------------------------------------------------------------------- */
+:root {
+  /* App shell */
+  --titlebar-h: 2.5rem;        /* 40 */
+  --menubar-h: 1.75rem;        /* 28 */
+  --statusbar-h: 1.5rem;       /* 24 */
+  --banner-min-h: 2rem;        /* 32 */
+
+  --rail-left-w: 264px;
+  --rail-right-w: 304px;
+  --rail-min-w: 208px;
+  --rail-max-w: 420px;
+  --rail-collapsed-w: 2.5rem;  /* 40 */
+
+  --graph-slim-w: 264px;
+  --graph-slim-min-w: 200px;
+  --graph-slim-max-w: 480px;
+
+  --pane-term-w: 392px;
+  --pane-board-w: 680px;
+  --pane-min-w: 280px;
+  --pane-max-w: 1200px;
+
+  --splitter-hit: 8px;         /* pointer target of a splitter */
+  --splitter-line: 1px;
+  --splitter-line-active: 2px;
+
+  --window-min-w: 1120px;
+  --window-min-h: 700px;
+  --window-default-w: 1440px;
+  --window-default-h: 900px;
+
+  /* Overlays */
+  --menu-min-w: 13rem;
+  --menu-max-w: 22rem;
+  --tooltip-max-w: 17rem;
+  --toast-w: 23rem;
+  --dialog-w-sm: 25rem;
+  --dialog-w-md: 32rem;
+  --dialog-w-lg: 46rem;
+  --dialog-max-h: 86vh;
+  --palette-w: 40rem;
+  --palette-list-max-h: 22rem;
+  --palette-offset-top: 14vh;
+
+  /* Forms */
+  --field-max-w: 22rem;
+  --checkbox-size: 1rem;
+  --switch-w: 2rem;
+  --switch-h: 1.125rem;
+  --switch-thumb: 0.875rem;
+
+  /* Data */
+  --tree-indent: 1rem;
+  --table-min-col: 4.5rem;
+  --progress-h: 0.25rem;
+  --progress-h-lg: 0.5rem;
+  --spinner-sm: 0.75rem;
+  --spinner-md: 1rem;
+  --spinner-lg: 1.5rem;
+  --skeleton-line-h: 0.625rem;
+
+  /* Status language */
+  --status-size: 0.75rem;      /* 12 */
+  --live-block-w: 0.4375rem;   /* 7 */
+  --live-block-h: 0.75rem;     /* 12 */
+
+  /* Graph */
+  --node-min-w: 9.5rem;
+  --node-max-w: 15rem;
+  --node-orchestrator-min-w: 14rem;
+  --graph-grid: 24px;
+  --graph-dot-size: 1px;
+  --graph-edge-w: 1.5px;
+
+  /* Opacity */
+  --opacity-disabled: 0.5;
+  --opacity-muted: 0.72;
+}
+
+/* --------------------------------------------------------------------------
+   13. Platform
+   The shipped app is native on each platform: macOS with Liquid Glass
+   (SwiftUI / AppKit), Windows with WinUI 3, Linux with GTK 4 + libadwaita
+   (Adwaita). Standard controls, materials and window chrome come from the
+   OS there, and the terminal is an embedded Ghostty surface.
+
+   The prototype does not imitate those looks. This layer switches only what
+   changes layout: the system font, the type ramp and the corner radii.
+   Shortcut labels and dialog button order follow the platform in
+   js/components.js; window chrome and the menu model follow it in the shell.
+
+   Sources for the values that are not ours:
+     Windows  title bar 32px, or 48px when it holds a search box (Microsoft,
+              "Title bar design"); type ramp 12/16, 14/20, 18/24, 20/28, 28/36, 40/52 and a 12px
+              minimum; 4px radius for controls, 8px for overlays (Microsoft,
+              "Typography in Windows", "Geometry in Windows 11").
+     Linux    GNOME's default interface font is 11pt, about 14.67px at
+              96 dpi, rounded here to 15px. The other Linux steps and the
+              Linux radii are prototype choices, not Adwaita values.
+   -------------------------------------------------------------------------- */
+:root,
+[data-platform="macos"] {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+}
+
+[data-platform="windows"] {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --text-xs: 0.75rem;      /* 12  Windows minimum */
+  --leading-xs: 1rem;      /* 16 */
+  --text-sm: 0.75rem;      /* 12  caption */
+  --leading-sm: 1rem;      /* 16 */
+  --text-md: 0.875rem;     /* 14  body */
+  --leading-md: 1.25rem;   /* 20 */
+  --text-lg: 1.125rem;     /* 18  body large */
+  --leading-lg: 1.5rem;    /* 24 */
+  --text-xl: 1.25rem;      /* 20  subtitle */
+  --leading-xl: 1.75rem;   /* 28 */
+  --text-2xl: 1.75rem;     /* 28  title */
+  --leading-2xl: 2.25rem;  /* 36 */
+  --text-3xl: 2.5rem;      /* 40  title large */
+  --leading-3xl: 3.25rem;  /* 52 */
+  --radius-md: 4px;        /* controls */
+  --titlebar-h: 3rem;      /* 48  Windows title bar that holds a search box */
+  --radius-xl: 8px;        /* overlays and dialogs */
+}
+
+[data-platform="linux"] {
+  --font-sans: "Adwaita Sans", Inter, Cantarell, "Noto Sans", system-ui, sans-serif;
+  --font-mono: "Adwaita Mono", "Source Code Pro", "DejaVu Sans Mono", "Liberation Mono", ui-monospace, monospace;
+  --text-xs: 0.75rem;      /* 12 */
+  --leading-xs: 1rem;      /* 16 */
+  --text-sm: 0.8125rem;    /* 13 */
+  --leading-sm: 1.125rem;  /* 18 */
+  --text-md: 0.9375rem;    /* 15  body, GNOME default 11pt */
+  --leading-md: 1.375rem;  /* 22 */
+  --text-lg: 1.0625rem;    /* 17 */
+  --leading-lg: 1.5rem;    /* 24 */
+  --text-xl: 1.25rem;      /* 20 */
+  --leading-xl: 1.75rem;   /* 28 */
+  --text-2xl: 1.5rem;      /* 24 */
+  --leading-2xl: 2rem;     /* 32 */
+  --text-3xl: 1.875rem;    /* 30 */
+  --leading-3xl: 2.5rem;   /* 40 */
+  --titlebar-h: 2.875rem;  /* 46  header bar; prototype choice */
+}
+
+/* --------------------------------------------------------------------------
+   14. App shell (phase 2)
+   The simulated desktop and window, title bar parts, and the layout rules of
+   the workspace. Rail, pane and window sizes are in section 12.
+   -------------------------------------------------------------------------- */
+:root {
+  /* Desktop and window */
+  --deskbar-h: 1.75rem;              /* 28  strip above the window: system menu bar on macOS, prototype controls everywhere */
+  --desktop-pad: 24px;
+  --window-control-size: 0.75rem;    /* 12  macOS-style window control dot */
+  --caption-btn-w: 2.875rem;         /* 46  Windows caption button */
+  --titlebar-search-w: 22rem;
+  --titlebar-search-min-w: 2.25rem;
+
+  /* Workspace rules */
+  --stage-min-w: 480px;              /* centre stage never gets narrower than this */
+  --rail-auto-right-below: 1360px;   /* window narrower than this: right rail collapses to its bar */
+  --rail-auto-both-below: 1200px;    /* window narrower than this: both rails collapse */
+  --rail-panel-min-h: 96px;
+  --rail-panel-default-h: 46%;
+  --graph-min-w: 44rem;              /* the graph scrolls instead of squeezing its nodes */
+  --graph-min-h: 20rem;
+  --dock-pad: 12px;
+  --router-max-w: 52rem;
+  --pane-title-min-w: 3rem;
+  --dock-slot-w: 13.5rem;            /* room one background orchestrator needs in the dock (216 at 16px) */
+  --dock-more-w: 10rem;              /* room kept for the "N more projects" button */
+  --filter-stale: grayscale(1);      /* last-known terminal output: colour removed, contrast kept */
+}
+
+/* --------------------------------------------------------------------------
+   15. Screens (phase 3)
+   Sizes that belong to one screen: Event Bus rows, approval cards, the scope
+   card, the board, the router suggestions and Settings.
+   -------------------------------------------------------------------------- */
+:root {
+  /* Event Bus (Panel 3) */
+  --event-row-h: 2.75rem;            /* 44  fixed, so the list can be virtualized */
+  --event-time-w: 5rem;              /* fits 08:37:37 AM in the mono face */
+
+  /* Approvals (Panel 4) */
+  --approval-cmd-max-h: 6rem;        /* a long command scrolls inside its card */
+  --approve-list-max-h: 16rem;
+  --tele-name-w: 38%;
+  --tele-tokens-w: 22%;
+  --tele-pct-w: 2.5rem;
+
+  /* Graph extras */
+  --scope-count-min-w: 4.75rem;
+  --panemap-chip-max-w: 11rem;
+  --drag-edge: 48px;                 /* distance from a strip edge at which dragging scrolls it */
+  --opacity-dragging: 0.5;
+
+  /* Board */
+  --board-narrow-w: 35rem;           /* 560  below this pane width the columns stack */
+  --kcol-min-w: 8.5rem;              /* 136  four columns fit the 592px a board gets in the default window */
+  --pane-board-min-w: 560px;         /* a board never opens narrower than this, even if the strip is */
+  --kcol-hint-h: 3.5rem;
+  --kcard-skeleton-h: 5.5rem;
+  --kcard-title-lines: 2;
+  --kcard-desc-lines: 3;
+  --drop-line: 3px;
+
+  /* Router */
+  --router-popup-max-h: 17rem;
+  --router-optname-w: 11rem;
+
+  /* Settings and small dialogs */
+  --settings-panel-h: 24rem;
+  --settings-panel-max-h: 50vh;
+  --setting-label-w: 8.5rem;
+}
