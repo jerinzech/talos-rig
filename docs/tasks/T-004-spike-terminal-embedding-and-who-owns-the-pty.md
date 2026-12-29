@@ -1,7 +1,7 @@
 # T-004 Spike: terminal embedding and who owns the PTY
 
-- State: todo
-- Claimed by: —
+- State: claimed
+- Claimed by: Perplexity Computer
 - Milestone: M0
 - Depends on: T-001
 - Suggested role: planner
