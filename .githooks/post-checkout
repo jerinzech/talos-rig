@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Prune old build output in the background; never blocks or fails the Git command.
+root="$(git rev-parse --show-toplevel)" || exit 0
+( "$root/scripts/prune-builds.sh" >/dev/null 2>&1 & ) || true
+exit 0

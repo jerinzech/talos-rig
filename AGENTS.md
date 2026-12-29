@@ -50,6 +50,7 @@ Do not read everything up front. Read what your task names.
 10. **Nothing outside the task.** No extra features, no drive-by refactors, no dependency added without a reason in the report. Dependencies must be compatible with Apache-2.0.
 11. **Do not change the user's machine.** Never edit a harness CLI's global configuration, Git configuration or shell profile without asking.
 12. **Tests and lint must pass** before a task goes to review.
+13. **Do not let builds pile up.** Keep all build output inside `target/` (Xcode with `-derivedDataPath target/xcode`); never commit binaries. Run `scripts/prune-builds.sh` when you finish a task.
 
 ## Several agents at once
 
@@ -86,6 +87,7 @@ Verified by T-001 on macOS (arm64) with rustc/cargo 1.100.0, Xcode 27.3, Node 26
 - macOS app run: `open target/xcode/Build/Products/Debug/TalosMac.app`
 - macOS app tests: none yet (the project has no test target).
 - Design prototype: open `design/prototype/index.html` in a browser.
+- Remove old build output: `scripts/prune-builds.sh` (add `--dry-run` to list only). It deletes anything in `target/` (Cargo and Xcode) untouched for 7 days (`TALOS_PRUNE_DAYS`), and if `target/` is still over 4 GB (`TALOS_PRUNE_MAX_MB`) anything older than a day. Git runs it in the background after checkout and merge once `.githooks/` is enabled (`git config core.hooksPath .githooks`, only with the owner's consent; see rule 11).
 - Design checks (need Node and Chrome): `node design/tools/qa-phase1.js`, `qa-phase2.js`, `qa-phase3.js`, `lint-tokens.js`, `contrast-check.js`.
 
 ## Conventions
