@@ -1,4 +1,46 @@
+# Build output
 /target/
-.DS_Store
+build/
+DerivedData/
+*.profraw
+
+# Xcode user state
 xcuserdata/
 *.xcuserstate
+*.xcscmblueprint
+.swiftpm/
+
+# Node (design tools)
+node_modules/
+
+# macOS and editors
+.DS_Store
+.AppleDouble
+._*
+.idea/
+.vscode/
+*.swp
+*~
+
+# Logs and local data
+*.log
+*.sqlite
+*.sqlite-*
+*.db
+
+# Secrets: never commit (AGENTS.md rule 6)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+*.provisionprofile
+credentials*.json
+secrets*
+
+# Screenshots written by the design QA tools
+design/.qa/
