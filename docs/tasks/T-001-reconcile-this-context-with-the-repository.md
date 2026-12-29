@@ -1,6 +1,6 @@
 # T-001 Reconcile this context with the repository
 
-- State: review
+- State: done
 - Claimed by: Perplexity Computer
 - Milestone: M0
 - Depends on: nothing
@@ -65,4 +65,4 @@ These documents were written from a copy of the project, without sight of the re
 - Decisions proposed (for the owner): add a macOS test target in T-010.
 - Questions added to OPEN-QUESTIONS.md: none new; OQ-07 and OQ-14 updated (where `rig-local` lives; branch rules and merge method).
 - Files changed: .gitignore, AGENTS.md, docs/ARCHITECTURE.md, docs/OPEN-QUESTIONS.md, docs/tasks/README.md, this file.
-- Reviewer and verdict: pending.
+- Reviewer and verdict: accepted by the owner on 2026-12-29 ("lets start building").

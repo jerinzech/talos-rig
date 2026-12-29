@@ -29,7 +29,7 @@ The role is the function best suited to the task (see GLOSSARY): `planner` for r
 
 | Task | Title | M | Depends on | Role | State |
 |---|---|---|---|---|---|
-| [T-001](T-001-reconcile-this-context-with-the-repository.md) | Reconcile this context with the repository | M0 | — | planner | review |
+| [T-001](T-001-reconcile-this-context-with-the-repository.md) | Reconcile this context with the repository | M0 | — | planner | done |
 | [T-002](T-002-licence-notice-and-repository-basics.md) | Licence, notice and repository basics | M0 | T-001 | executor | todo |
 | [T-003](T-003-continuous-integration.md) | Continuous integration | M0 | T-001 | executor | todo |
 | [T-004](T-004-spike-terminal-embedding-and-who-owns-the-pty.md) | Spike: terminal embedding and who owns the PTY | M0 | T-001 | planner | todo |
