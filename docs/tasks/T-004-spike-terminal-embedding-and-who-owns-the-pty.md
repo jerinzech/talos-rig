@@ -1,6 +1,6 @@
 # T-004 Spike: terminal embedding and who owns the PTY
 
-- State: review
+- State: done
 - Claimed by: Perplexity Computer
 - Milestone: M0
 - Depends on: T-001
@@ -58,4 +58,4 @@ Find out, with running code, how a Ghostty terminal view inside the macOS app ca
 - Questions added to OPEN-QUESTIONS.md: none new; OQ-12 updated.
 - Dependencies (spike only): `libc` (MIT/Apache-2.0), `signal-hook` (MIT/Apache-2.0).
 - Files changed: spikes/terminal/** (including swiftui/), docs/research/terminal-embedding.md, docs/OPEN-QUESTIONS.md, this file, docs/tasks/README.md.
-- Reviewer and verdict: pending.
+- Reviewer and verdict: accepted by the owner on 2026-12-29 (asked to merge).
