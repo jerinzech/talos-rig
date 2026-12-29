@@ -80,7 +80,7 @@ D-023 allows an agent run by `planner` or an orchestrating harness CLI.
 ### OQ-14 The real repository
 Its location, contents, conventions, CI and branch rules were not provided (D-115). The copy used for design held a Cargo workspace with one stub crate (`crates/talos-rig-core`, edition 2024), a default SwiftUI template (`apps/TalosMac`), an empty `fixtures/workspace`, and no README or licence file.
 **Default in force:** T-001 reconciles these files with what is really there, before any other task.
-**Found by T-001 (2026-12-29):** the repository is `jerinzech/talos-rig` (renamed from `talos` by the owner on 2026-12-29), public, default branch `master`, no branch protection or rulesets, no CI, README or licence. Contents match the design copy; see ARCHITECTURE section 2. `.DS_Store` files are committed despite `.gitignore`. Still for the owner: branch rules and whether tasks merge to `master` by pull request.
+**Found by T-001 (2026-12-29):** the repository is `jerinzech/talos-rig` (renamed from `talos` by the owner on 2026-12-29), public, default branch `master`, no branch protection or rulesets, no CI, README or licence. Contents match the design copy; see ARCHITECTURE section 2. Committed `.DS_Store` files were untracked by T-001. Still for the owner: branch rules and whether tasks merge to `master` by pull request.
 **Blocks:** everything after T-001.
 
 ### OQ-15 Windows and Linux details
