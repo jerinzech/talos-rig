@@ -26,5 +26,5 @@ Follow the `Depends on` line of each task. Inside M0 the order is fixed: T-001 f
 ## What can change the plan
 
 - T-004 or T-005 failing: the owner decides before M1 starts.
-- The owner's graph corrections (OQ-06): T-024 waits for them at its design step.
+- The owner's verdict on graph revision 2 (OQ-06): T-024 does not build until `design/docs/09-graph-revision.md` is approved or corrected.
 - Any open question marked "Blocks" in `OPEN-QUESTIONS.md`.

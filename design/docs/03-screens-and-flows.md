@@ -222,6 +222,8 @@ The list is a tree: harness → its subagents; with **All**, project → harness
 
 ## 4. Graph, orchestrator dock, scope card — built P2 and P3
 
+> **Superseded by `09-graph-revision.md` (graph revision 2).** Sections 4.1 to 4.5 describe the first graph: free node positions, dragging, an orchestrator dock, scope User / Org / Project. The prototype no longer behaves this way. Keep reading only for history; the pane map (5.7) and everything outside section 4 are unaffected.
+
 ### 4.1 Full graph (no pane open, or Graph Focus on)
 
 - Dot-grid canvas. Session nodes sit above the **orchestrator dock** and are placed from `Session.pos` **[package: node graph growing up from the dock]**.

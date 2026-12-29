@@ -35,9 +35,13 @@ Not specified: whether a project can be in more than one workspace; whether a wo
 **Blocks:** T-055 beyond grouping.
 
 ### OQ-06 Graph revision
-D-102 fixes the direction. Not specified: whether the tree's root is at the top or at the bottom (the package grew nodes upward from a dock at the bottom); the sizes; what "zoom into the individual agent actions" shows and where the data comes from; which animations; which accessibility features beyond D-104.
-**Default in force:** the dock stays at the bottom and the tree grows upward; three sizes (in focus largest, passive medium, inactive smallest); zooming into an agent shows a time-ordered list of its actions (commands, file edits, tool calls) taken from the CLI's hooks, and opens its pane; a CLI without hooks shows its output only; motion follows the tokens in `design/` and honours reduced motion.
-**Blocks:** T-024 past its design step. The owner has more corrections to give.
+D-102 fixes the direction. A design now exists and is built in the prototype: `design/docs/09-graph-revision.md` (graph revision 2). It is **waiting for the owner's approval**. Still for the owner:
+1. Which way the tree grows: up from the dock at the bottom, or down from the top.
+2. When a project counts as passive: at least one session running, waiting for approval or starting; or any open session.
+3. Where an agent's activity comes from: the design assumes the CLI's hooks report each action (T-005 confirms which CLIs have them).
+4. Any further corrections to functionality, interaction, animation and accessibility.
+**Default in force:** revision 2 as written: the tree grows upward from the dock; passive means running, waiting or starting; activity comes from hooks and a CLI without hooks shows a message instead of a list; motion follows the tokens in `design/` and honours reduced motion.
+**Blocks:** T-024 past its design step, until the owner approves revision 2 or corrects it.
 
 ### OQ-07 The `rig-local` engine
 D-024 describes it. This context does not contain its code, language or interface, and the `crates/talos-rig-core` crate seen during design was an empty stub.

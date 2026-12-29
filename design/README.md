@@ -15,6 +15,7 @@ Everything from the design phase: an interactive HTML prototype, the design toke
 | `docs/01-discovery-and-strategy.md` | Personas (assumptions), information architecture, navigation model. |
 | `docs/03-screens-and-flows.md` | Every screen: layout, resizing, the eight states, destructive actions, wording. |
 | `docs/06-self-review.md` | What was checked, risks, trade-offs. |
+| `docs/09-graph-revision.md` | Graph revision 2: the tree, three project sizes, Show Activity, keyboard, screen-reader names, motion, states, tokens. Replaces `docs/03` section 4. |
 | `docs/07-context-additions.md`, `docs/08-answer-sheet.md` | The features added after the prototype and the owner's answers. Source of `docs/DECISIONS.md`. |
 | `tools/` | Automated checks of the prototype (Node and Chrome): `qa-phase1.js`, `qa-phase2.js`, `qa-phase3.js`, `lint-tokens.js`, `contrast-check.js`. |
 
@@ -32,8 +33,8 @@ Paths inside these documents that begin with `fable/` refer to this folder: read
 | Router, command palette | Current | `docs/03` sections 9, 10 |
 | States, destructive actions, wording | Current | `docs/03` section 0 and each screen |
 | Keyboard model | Current | `prototype/HANDOFF.md` sections 11 and 12 |
-| **Graph** | **Superseded where it differs** from D-102: vertical tree, projects sized by state, zoom into an agent, refined interaction, more accessibility. Redesign happens in T-024. | `docs/REQUIREMENTS.md` section 3 |
-| **Scope card** | **Changed:** "Org" is removed (D-009); levels become All, Workspace, Project (OQ-05). | `docs/REQUIREMENTS.md` R-GRAPH-08 |
+| **Graph** | **Revised (revision 2), waiting for the owner's approval** (OQ-06): vertical tree, projects at three sizes by state, Show Activity for one agent, no dragging. Built in the prototype. `docs/03` section 4 is history only. | `docs/09-graph-revision.md`, `docs/REQUIREMENTS.md` section 3 |
+| **Scope card** | **Revised with the graph:** levels are All, Workspace, Project (D-009, OQ-05). The prototype's workspaces are sample data; real ones arrive with T-055. | `docs/09-graph-revision.md` section 8, R-GRAPH-08 |
 | **Privacy wording** | **Changed:** the text in Settings and on the first-run card must follow D-091. | `docs/DECISIONS.md` |
 | **Pane header** | **Addition:** shows the agent's function (D-040). | T-032 |
 | Simulated title bars, system dialogs, folder picker, permission prompts | Stand-ins only | Use the real system ones |

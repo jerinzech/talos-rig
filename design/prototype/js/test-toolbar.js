@@ -12,6 +12,8 @@
                 offline | denied
      motion     full | reduced
      scale      100 | 125 | 150
+     tree       up | down (which way the graph tree grows; an open design
+                question, so both can be compared)
 
    Settings persist in localStorage. URL parameters override them for one
    page load, which makes any combination linkable:
@@ -40,11 +42,12 @@
     direction: ["ltr", "rtl", "pseudo"],
     state: ["success", "first-run", "empty", "loading", "partial", "error", "offline", "denied"],
     motion: ["full", "reduced"],
-    scale: ["100", "125", "150"]
+    scale: ["100", "125", "150"],
+    tree: ["up", "down"]
   };
 
   /* platform, theme and motion start as null = follow the OS until the tester picks one. */
-  var DEFAULTS = { platform: null, theme: null, density: "comfortable", direction: "ltr", state: "success", motion: null, scale: "100", toolbar: false };
+  var DEFAULTS = { platform: null, theme: null, density: "comfortable", direction: "ltr", state: "success", motion: null, scale: "100", tree: "up", toolbar: false };
   var settings = {};
   var overrides = {};
   var bar = null;
@@ -107,6 +110,7 @@
     root.setAttribute("data-screen-state", get("state"));
     root.setAttribute("data-motion", get("motion"));
     root.setAttribute("data-text-scale", get("scale"));
+    root.setAttribute("data-tree", get("tree"));
   }
 
   function syncControls() {
@@ -158,7 +162,7 @@
     bar.setAttribute("aria-label", t("test.title"));
     bar.setAttribute("data-no-l10n", "");
     bar.hidden = true;
-    var groups = ["platform", "theme", "density", "direction", "motion", "scale"].map(function (key) {
+    var groups = ["platform", "theme", "density", "direction", "motion", "scale", "tree"].map(function (key) {
       return '<div class="test-toolbar__group"><span class="test-toolbar__label">' + esc(t("test." + key)) + "</span>" + segmentedHtml(key) + "</div>";
     });
     var stateSelect =

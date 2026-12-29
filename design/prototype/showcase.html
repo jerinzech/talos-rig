@@ -101,6 +101,9 @@
     .sc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--sc-card-min), 1fr)); align-items: start; gap: var(--space-4); inline-size: 100%; }
     .sc-cards > .sc-item { align-items: stretch; }
     .sc-events { display: flex; flex-direction: column; inline-size: 100%; max-inline-size: var(--rail-max-w); block-size: calc(var(--event-row-h) * var(--sc-events-rows)); border: var(--border-1) solid var(--color-border-default); border-radius: var(--radius-md); background-color: var(--color-surface-panel); overflow: hidden; }
+    .sc-gtree .graph__spine { flex: none; overflow: visible; }
+    .sc-gtree { display: flex; flex-direction: column; inline-size: var(--graph-slim-w); background-color: var(--color-surface-sunken); border: var(--border-1) solid var(--color-border-default); border-radius: var(--radius-md); }
+    .sc-events--actions { max-inline-size: var(--graph-slim-w); block-size: calc(var(--event-row-h) * 7); }
     .sc-density { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); inline-size: 100%; }
     .sc-density > div { border: var(--border-1) solid var(--color-border-default); border-radius: var(--radius-md); background-color: var(--color-surface-panel); }
     @media (max-width: 60rem) {
@@ -318,10 +321,10 @@
             <button type="button" class="segmented__option" role="radio" aria-checked="false" data-value="all">All</button>
           </div><span class="sc-cap">Panel 2 filter</span></div>
           <div class="sc-item"><div class="segmented" role="radiogroup" aria-label="Scope" data-ui="segmented">
-            <button type="button" class="segmented__option" role="radio" aria-checked="false" data-value="user"><i data-icon="user" data-size="sm"></i>user</button>
-            <button type="button" class="segmented__option" role="radio" aria-checked="false" data-value="org" aria-disabled="true"><i data-icon="org" data-size="sm"></i>org</button>
-            <button type="button" class="segmented__option" role="radio" aria-checked="true" data-value="project"><i data-icon="project" data-size="sm"></i>project</button>
-          </div><span class="sc-cap">scope card · one option disabled</span></div>
+            <button type="button" class="segmented__option" role="radio" aria-checked="false" data-value="all"><i data-icon="layers" data-size="sm"></i>All</button>
+            <button type="button" class="segmented__option" role="radio" aria-checked="false" data-value="workspace" aria-disabled="true"><i data-icon="graph" data-size="sm"></i>Workspace</button>
+            <button type="button" class="segmented__option" role="radio" aria-checked="true" data-value="project"><i data-icon="project" data-size="sm"></i>Project</button>
+          </div><span class="sc-cap">with icons · one option disabled</span></div>
         </div>
       </section>
 
@@ -571,7 +574,7 @@
       <section class="sc-section" id="domain" aria-labelledby="domain-h">
         <h2 id="domain-h">Graph nodes and terminal surface</h2>
         <h3>Graph node</h3>
-        <p class="sc-lead">A node is a button on the canvas. Selected is an ink ring; the node whose pane has keyboard focus gets the indigo ring. The numbered tag is the pane number, which is also its focus shortcut (<kbd class="kbd" data-key="pane-n"></kbd>).</p>
+        <p class="sc-lead">A node is an item of the graph's tree. It shows name, status, function and driver. Selected (its pane is open) is an ink ring; the node whose pane has keyboard focus gets the indigo ring. Project nodes come in three sizes, and each size has a second signal: the one in focus has the indigo outline and says so, a passive one shows its counts, an inactive one is a single dashed line. The numbered tag is the pane number, which is also its focus shortcut (<kbd class="kbd" data-key="pane-n"></kbd>).</p>
         <div class="sc-canvas" id="sc-nodes"></div>
         <h3>Terminal surface</h3>
         <p class="sc-lead">A stand-in for the embedded Ghostty surface. In the app this rectangle is a libghostty view: Talos gives it a frame and a size and draws nothing inside it. Agent harnesses are the real CLIs (Claude Code, Codex and others) running in a PTY, so prompts, tool calls, diffs, permission questions and the status line are theirs, and so are their keys. Colours and font come from Ghostty, not from Talos tokens. The text below is illustrative sample output.</p>
@@ -581,7 +584,7 @@
       <!-- ================================================================ -->
       <section class="sc-section" id="screens" aria-labelledby="screens-h">
         <h2 id="screens-h">Screen pieces</h2>
-        <p class="sc-lead">Four pieces that each belong to one screen. They are built from the components above and styled in <span class="mono">css/screens.css</span>, with tokens only. The working versions are in <span class="mono">index.html</span>; here every state is forced so it can be compared side by side.</p>
+        <p class="sc-lead">Six pieces that each belong to one screen. They are built from the components above and styled in <span class="mono">css/screens.css</span>, with tokens only. The working versions are in <span class="mono">index.html</span>; here every state is forced so it can be compared side by side.</p>
 
         <h3>Approval card</h3>
         <p class="sc-lead">Panel 4. One card per permission request: who asks, in which project, the exact command, and where it would run. The cards share one Tab stop; arrow keys move between them, and the buttons of the focused card follow in the Tab order. <kbd class="kbd">A</kbd> approves and <kbd class="kbd">D</kbd> denies the focused card. Nothing here is undoable, because the agent may already have acted.</p>
@@ -600,6 +603,16 @@
         <div class="sc-specimen">
           <div class="sc-item grow"><div class="sc-events"><div class="vlist" id="sc-events" role="listbox" tabindex="0" aria-label="Events, current project"><div class="vlist__spacer" id="sc-events-rows"></div></div></div><span class="sc-cap">live · role="listbox" · scope: current</span></div>
           <div class="sc-item grow"><div class="sc-events"><div class="vlist" id="sc-events-all" role="listbox" tabindex="0" aria-label="Events, all projects"><div class="vlist__spacer" id="sc-events-all-rows"></div></div></div><span class="sc-cap">live · scope: all · long message cut</span></div>
+        </div>
+
+        <h3>Graph tree as an outline</h3>
+        <p class="sc-lead">The narrow graph column beside the panes. The tree grows upward from the project; each level is indented 20px, a rail and a tick join every agent to its parent, and a live agent's tick is dashed. Terminals are not joined: they belong to the person. The tree is one Tab stop; in the app the arrow keys move by position and <kbd class="kbd" data-key="activity"></kbd> shows what the focused agent did.</p>
+        <div class="sc-specimen"><div class="sc-item"><div class="graph graph--slim sc-gtree" id="sc-gtree"></div><span class="sc-cap">role="tree" · levels 1 and 2 · pane 1 has focus</span></div></div>
+
+        <h3>Activity row</h3>
+        <p class="sc-lead">Show Activity: what one agent did, newest first, in the graph column beside its pane. A row has the result glyph, what was done and when, and the detail in the mono face. Rows share the Event Bus row height, so the list is virtualized the same way. <kbd class="kbd">Enter</kbd> shows that moment in the pane.</p>
+        <div class="sc-specimen">
+          <div class="sc-item grow"><div class="sc-events sc-events--actions"><div class="vlist" id="sc-actions" role="listbox" tabindex="0" aria-label="Activity of refactor agent, newest first"><div class="vlist__spacer" id="sc-actions-rows"></div></div></div><span class="sc-cap">waiting · completed · error</span></div>
         </div>
       </section>
 

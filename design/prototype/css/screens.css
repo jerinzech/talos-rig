@@ -464,6 +464,84 @@
   position: relative;
 }
 
+/* --- The tree ------------------------------------------------------------
+   Nested flex boxes do the layout: a branch is a node with the row of its
+   children beyond it, so a parent is always centred on its children and the
+   tree reflows with text size, density and direction on its own.
+   Growing up (default): children sit above their parent.
+   Growing down: children sit below.
+   -------------------------------------------------------------------------- */
+.gtree {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  align-self: center;                           /* slack on both sides, so it can slide either way */
+  gap: var(--tree-gap-x);
+  margin-block-start: auto;                     /* against the dock; the top stays reachable when the tree scrolls */
+  translate: var(--tree-shift, 0px) 0;         /* slid over the project in focus by graph.js */
+}
+
+.branch {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--tree-gap-y);
+}
+
+.branch__kids {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--tree-gap-x);
+}
+
+[data-tree="down"] .gtree {
+  align-items: flex-start;
+  margin-block-start: 0;
+}
+
+[data-tree="down"] .branch {
+  flex-direction: column;
+}
+
+[data-tree="down"] .branch__kids {
+  align-items: flex-start;
+}
+
+.gnode {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.gtree .node {
+  flex: 1 1 auto;
+  inline-size: var(--node-w);
+  min-inline-size: 0;
+  max-inline-size: none;
+}
+
+/* Show Activity: a pointer shortcut in the node's first row. The pane number
+   moves to the leading corner to leave that row's end free. */
+.gnode--agent .node__head {
+  padding-inline-end: calc(var(--node-action-size) - var(--space-1));
+}
+
+.gnode__action {
+  position: absolute;
+  inset-block-start: var(--space-1-5);
+  inset-inline-end: var(--space-1);
+  color: var(--color-text-tertiary);
+}
+
+.gtree .node__tag {
+  inset-inline: calc(var(--space-2) * -1) auto;
+}
+
+.gnode:hover > .gnode__action,
+.gnode__action[aria-pressed="true"] {
+  color: var(--color-text-primary);
+}
+
 /* Sized by graph.js to the scrollable area (--w, --h); sits under the nodes. */
 .graph__edges {
   position: absolute;
@@ -481,17 +559,260 @@
   stroke-width: var(--graph-edge-w);
 }
 
+/* A live edge is dashed and moves from parent to child, so it does not rely
+   on colour; the node at its end carries the live block as well. */
 .graph__edge--live {
   stroke: var(--graph-edge-live);
+  stroke-dasharray: var(--graph-edge-dash);
+  animation: edge-flow var(--duration-flow) var(--ease-linear) infinite;
 }
 
-.graph__nodes > .node {
-  touch-action: none;
+@keyframes edge-flow {
+  to { stroke-dashoffset: calc(var(--graph-edge-dash) * -2); }
 }
 
-.graph__nodes > .node.is-dragging {
-  z-index: var(--z-raised);
-  transition: none;
+/* --- The tree as an outline (narrow column) ---------------------------------
+   Same markup, stacked. Each level is indented; a rail runs from the parent
+   along the leading side and a tick joins it to each child. Terminals
+   (.gnode--loose) are not joined: they belong to the person.
+   -------------------------------------------------------------------------- */
+.graph__spine {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-block-size: 0;
+  padding: var(--space-4) var(--space-3) var(--space-3);   /* the last space-3 holds the rail down to the project node */
+  overflow: auto;
+}
+
+[data-tree="down"] .graph__spine {
+  padding-block: var(--space-3) var(--space-4);
+}
+
+.graph__foot {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+[data-tree="down"] .graph__foot {
+  flex-direction: column-reverse;
+  padding-block: var(--space-3) 0;
+}
+
+.graph__foot > .node {
+  inline-size: auto;
+}
+
+.graph--slim .gtree {
+  flex-direction: column-reverse;
+  align-items: stretch;
+  align-self: stretch;
+  gap: var(--space-3);
+  padding-inline-start: var(--tree-indent);
+  translate: none;
+}
+
+.graph--slim .branch {
+  position: relative;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.graph--slim .branch__kids {
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: var(--space-3);
+  padding-inline-start: var(--tree-indent);
+}
+
+[data-tree="down"] .graph--slim .gtree,
+[data-tree="down"] .graph--slim .branch__kids {
+  flex-direction: column;
+}
+
+.graph--slim .gtree .node {
+  inline-size: auto;
+}
+
+/* Tick from the rail to the node. */
+.graph--slim .gnode--agent::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 100%;
+  inline-size: calc(var(--tree-indent) - var(--tree-rail-inset));
+  border-block-start: var(--graph-edge-w) solid var(--graph-edge);
+}
+
+.graph--slim .gnode--agent.is-live::before {
+  border-block-start-style: dashed;
+  border-block-start-color: var(--graph-edge-live);
+}
+
+/* Rail: every joined branch carries its stretch of it, towards the parent.
+   The last joined branch stops at its own node. */
+.graph--slim .branch:has(> .gnode--agent)::after,
+.graph--slim .gnode--end::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--tree-rail-inset) - var(--tree-indent));
+  inset-block: 0 calc(var(--space-3) * -1);
+  border-inline-start: var(--graph-edge-w) solid var(--graph-edge);
+}
+
+.graph--slim .branch:has(> .gnode--end)::after {
+  content: none;
+}
+
+.graph--slim .gnode--end::after {
+  inset-block-start: 50%;
+}
+
+[data-tree="down"] .graph--slim .branch:has(> .gnode--agent)::after {
+  inset-block: calc(var(--space-3) * -1) 0;
+}
+
+[data-tree="down"] .graph--slim .gnode--end::after {
+  inset-block: calc(var(--space-3) * -1) 50%;
+}
+
+/* --- One agent (Show Activity) ---------------------------------------------
+   Back button, the agent among its parent and sub-agents, then what it did.
+   -------------------------------------------------------------------------- */
+.graph__bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-2) 0;
+}
+
+.graph__back {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.graph__lineage {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-block-size: var(--control-h-lg);
+  max-block-size: 40%;
+  padding: var(--space-3);
+  overflow: auto;
+}
+
+.graph--agent .gtree {
+  flex-direction: column;
+  margin-block-start: 0;
+  padding-inline-start: 0;
+}
+
+.graph--agent .branch,
+.graph--agent .branch__kids {
+  flex-direction: column;
+}
+
+.graph--agent .branch:has(> .gnode--agent)::after {
+  inset-block: calc(var(--space-3) * -1) 0;
+}
+
+.graph--agent .gnode--end::after {
+  inset-block: calc(var(--space-3) * -1) 50%;
+}
+
+/* The top of the lineage has no parent in this view. */
+.graph--agent .gtree > .branch::after,
+.graph--agent .gtree > .branch > .gnode::before,
+.graph--agent .gtree > .branch > .gnode::after {
+  content: none;
+}
+
+.activity {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-block-size: 0;
+  border-block-start: var(--border-1) solid var(--color-border-default);
+  background-color: var(--color-surface-panel);
+}
+
+.activity__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--panel-header-h);
+  padding-inline: var(--row-pad-x);
+}
+
+.activity__head > h2 {
+  margin: 0;
+}
+
+.activity__empty {
+  display: grid;
+  flex: 1 1 0;
+  place-items: center;
+  min-block-size: 0;
+  padding: var(--space-3);
+  overflow: auto;
+}
+
+.activity__note {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--row-pad-x);
+  border-block: var(--border-1) solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+/* An action: result glyph, what it was and when, then the detail. */
+.event--action > .status {
+  flex: none;
+  inline-size: var(--activity-glyph-w);
+  justify-content: center;
+}
+
+.event--action .event__who {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.event__when {
+  flex: none;
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-regular);
+}
+
+.event--action .event__msg {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+/* Moving between the project and one agent. */
+.graph.is-entering > * {
+  animation: graph-in var(--duration-slow) var(--ease-out);
+}
+
+@keyframes graph-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance-md));
+  }
 }
 
 /* --------------------------------------------------------------------------

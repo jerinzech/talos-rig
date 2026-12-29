@@ -447,6 +447,7 @@
   --duration-blink: 1100ms;
   --duration-shimmer: 1400ms;
   --duration-indeterminate: 1600ms;
+  --duration-flow: 900ms;      /* one dash travelling along a live edge */
 
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
@@ -639,6 +640,20 @@
   --graph-dot-size: 1px;
   --graph-edge-w: 1.5px;
 
+  /* Graph tree (revision 2). Widths are fixed so the tree stays tidy and the
+     dock can work out how many projects fit; they are in rem, so they grow
+     with the text size. */
+  --node-w: 11rem;                     /* 176  agent and terminal nodes */
+  --node-project-focus-w: 15rem;       /* 240  the project in focus */
+  --node-project-passive-w: 11rem;     /* 176  a project working in the background */
+  --node-project-inactive-w: 7.5rem;   /* 120  a project with nothing running */
+  --node-action-size: var(--control-h-sm);   /* 24  Show Activity button on a node */
+  --tree-gap-x: var(--space-4);        /* 16  between sibling branches */
+  --tree-gap-y: var(--space-10);       /* 40  between levels: room for the edges */
+  --tree-indent: var(--space-5);       /* 20  per level in the narrow column */
+  --tree-rail-inset: var(--space-2);   /* 8   where the rail leaves its parent in the narrow column */
+  --graph-edge-dash: 6px;              /* dash and gap of a live edge */
+
   /* Opacity */
   --opacity-disabled: 0.5;
   --opacity-muted: 0.72;
@@ -738,7 +753,6 @@
   --dock-pad: 12px;
   --router-max-w: 52rem;
   --pane-title-min-w: 3rem;
-  --dock-slot-w: 13.5rem;            /* room one background orchestrator needs in the dock (216 at 16px) */
   --dock-more-w: 10rem;              /* room kept for the "N more projects" button */
   --filter-stale: grayscale(1);      /* last-known terminal output: colour removed, contrast kept */
 }
@@ -762,6 +776,7 @@
 
   /* Graph extras */
   --scope-count-min-w: 4.75rem;
+  --activity-glyph-w: 1rem;          /* 16  result glyph column in the activity list */
   --panemap-chip-max-w: 11rem;
   --drag-edge: 48px;                 /* distance from a strip edge at which dragging scrolls it */
   --opacity-dragging: 0.5;

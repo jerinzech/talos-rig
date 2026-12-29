@@ -36,7 +36,7 @@ Rules for agents:
 
 ## 3. Graph
 
-The prototype's graph is superseded where it differs (D-102, D-103). T-024 starts with a design step that the owner approves.
+The design is `design/docs/09-graph-revision.md` (graph revision 2), built in the prototype and waiting for the owner's approval (OQ-06); its section 16 maps each requirement below to where it is specified. `design/docs/03` section 4 is the earlier graph and is history only (D-102, D-103).
 
 | ID | Requirement | Accepted when | Src | M |
 |---|---|---|---|---|

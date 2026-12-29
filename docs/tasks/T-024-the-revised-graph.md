@@ -17,12 +17,13 @@ The graph as the owner now wants it: a vertical tree, projects sized by state, z
 
 - docs/DECISIONS.md (D-102, D-103)
 - docs/OPEN-QUESTIONS.md (OQ-06, OQ-05)
-- design/docs/03-screens-and-flows.md section 4
+- design/docs/09-graph-revision.md (the design; section 16 is written for this task)
+- design/prototype/HANDOFF.md section 13
 - design/README.md
 
 ## Do
 
-1. **Step 1, design. Stop after it.** Ask the owner for the remaining graph corrections (functionality, interaction, animation, accessibility). Then write `design/docs/09-graph-revision.md`: layout rules for the tree, the three project sizes, what zoom shows, every state, keyboard model, screen-reader names, motion with its reduced-motion form, and how it resizes. Update the prototype's graph so the design can be tried. Get the owner's approval in writing.
+1. **Step 1, design. Already drafted; do not redo it.** `design/docs/09-graph-revision.md` (graph revision 2) exists and the prototype implements it. Check OQ-06: if the owner has not approved it, ask for the verdict and for any remaining corrections (functionality, interaction, animation, accessibility), apply them to the document and the prototype, and stop until approved.
 2. **Step 2, build.** Implement the approved design natively.
 3. Activity for the zoom view comes from hook events (T-021); a CLI without hooks shows output only.
 4. The scope card with All, Workspace and Project.
@@ -32,7 +33,7 @@ The graph as the owner now wants it: a vertical tree, projects sized by state, z
 
 - [ ] The owner approved the design document.
 - [ ] Every R-GRAPH requirement passes.
-- [ ] The prototype and `design/README.md` no longer mark the graph as superseded.
+- [ ] `design/README.md` and OQ-06 no longer say the graph is waiting for approval.
 - [ ] Build, tests and lint pass.
 - [ ] The report below is filled in.
 

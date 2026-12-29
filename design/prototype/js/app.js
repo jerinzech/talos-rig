@@ -55,6 +55,7 @@
     focusedProjectId: "p2",
     focusedPaneId: null,
     graphFocus: false,
+    graphZoom: null,          /* session id whose activity the graph column shows */
     routerQueue: []
   };
 
@@ -72,6 +73,9 @@
         });
       }
     } catch (e) { /* storage unavailable or corrupt: start from defaults */ }
+    /* Scope levels were User / Org / Project before workspaces existed. */
+    out.scopeMode = { user: "all", org: "workspace" }[out.scopeMode] || out.scopeMode;
+    if (["all", "workspace", "project"].indexOf(out.scopeMode) < 0) out.scopeMode = DEFAULT_LAYOUT.scopeMode;
     return out;
   }
   function saveLayout() {
@@ -89,6 +93,7 @@
   var crashEnded = [];
   var retry = { running: false, attempt: 0, text: "", timer: 0 };
   var attaching = {};                              /* paneId -> true while its first attach is simulated */
+  var jumped = {};                                 /* sessionId -> the action its pane is showing instead of live output */
   var cleared = {};                                /* sessionId -> true after Clear Pane */
   var geom = {};                                   /* paneId -> { cols, rows } */
   var approvalCursor = -1;
@@ -127,15 +132,16 @@
   function takeReject() { var r = rejectNext; rejectNext = false; return r; }
 
   /* Things a real core would own, kept so the prototype survives a reload:
-     board cards, projects the person added, node positions, preferences. */
+     board cards, projects the person added, preferences. */
   var DATA_KEY = "talos.prototype.data.v1";
-  var data = { tasks: null, projects: [], nodePos: {}, prefs: {} };
+  var data = { tasks: null, projects: [], prefs: {} };
   function saveData() {
     try { localStorage.setItem(DATA_KEY, JSON.stringify(data)); } catch (e) { /* storage unavailable */ }
   }
   function addProjectRecord(p) {
     if (mock.projectById[p.id]) return;
     p.added = true;
+    if (!p.workspaceId) p.workspaceId = mock.workspaces[0].id;   /* a project is in exactly one workspace (OQ-05) */
     mock.projects.push(p);
     mock.projectById[p.id] = p;
   }
@@ -146,10 +152,6 @@
     } catch (e) { /* start from the seeded mock */ }
     if (Array.isArray(data.tasks)) { mock.tasks.length = 0; Array.prototype.push.apply(mock.tasks, data.tasks); }
     data.projects.forEach(function (p) { addProjectRecord(clone(p)); });
-    Object.keys(data.nodePos).forEach(function (id) {
-      var s = mock.sessionById[id];
-      if (s) { s.home = clone(s.pos); s.pos = data.nodePos[id]; }   /* home: where Reset Layout puts it back */
-    });
   }
   loadData();
   if (!mock.projectById[layout.focusedProjectId]) layout.focusedProjectId = DEFAULT_LAYOUT.focusedProjectId;
@@ -234,6 +236,26 @@
       return { approvals: sum.approvals + c.approvals, running: sum.running + c.running, done: sum.done + c.done };
     }, zero);
   }
+  /** Counts for a scope level: all projects, the focused project's workspace, or the focused project. */
+  function workspaceOf(p) { return p ? mock.workspaces.filter(function (w) { return w.id === p.workspaceId; })[0] || mock.workspaces[0] : null; }
+  function scopeCounts(scope) {
+    var p = focusedProject();
+    if (!p || scope === "all") return counts(null);
+    if (scope === "project") return counts(p.id);
+    var w = workspaceOf(p);
+    return projects().filter(function (x) { return workspaceOf(x) === w; }).reduce(function (sum, x) {
+      var c = counts(x.id);
+      return { approvals: sum.approvals + c.approvals, running: sum.running + c.running, done: sum.done + c.done };
+    }, { approvals: 0, running: 0, done: 0 });
+  }
+
+  /** How a project is drawn in the graph: focus (largest), passive (work is
+      going on in the background), inactive (nothing is running; smallest). */
+  function projectState(p) {
+    if (p.id === focusedId()) return "focus";
+    return sessionsOf(p.id).some(function (s) { var k = shownStatus(s); return k === "running" || k === "waiting" || k === "starting"; }) ? "passive" : "inactive";
+  }
+
   function pendingApprovals() {
     if (!hasProjects() || st() === "empty") return [];
     return mock.approvals.filter(function (a) { return a.status === "pending" && mock.sessionById[a.agentId] && inWorkspace(a.projectId); })
@@ -263,6 +285,12 @@
     return ids.indexOf(layout.focusedPaneId) >= 0 ? layout.focusedPaneId : null;
   }
   function isSlim() { return visiblePanes().length > 0 && !layout.graphFocus; }
+  /** The agent whose activity the graph column shows. Only while its pane is on screen beside it. */
+  function zoomId() {
+    var s = layout.graphZoom ? mock.sessionById[layout.graphZoom] : null;
+    if (!s || s.kind !== "harness" || s.projectId !== focusedId() || layout.graphFocus || visiblePanes().indexOf(s.id) < 0) return null;
+    return s.id;
+  }
 
   function signalsLabel(c) {
     return t("signals.approvals", { count: c.approvals }) + ", " + t("signals.running", { count: c.running }) + ", " + t("signals.done", { count: c.done });
@@ -371,6 +399,7 @@
       if (old) old.status = mock.sessions.some(function (s) { return s.projectId === old.id; }) ? "bg" : "inactive";
       p.status = "focused";
       layout.focusedProjectId = id;
+      layout.graphZoom = null;                     /* Show Activity belongs to the project that was in focus */
       saveLayout();
       renderTitlebar();
       keepFocus(renderAll);
@@ -383,9 +412,13 @@
     layout.focusedPaneId = id;
     saveLayout();
     el.strip.querySelectorAll(".pane").forEach(function (n) { n.classList.toggle("is-focused", n.getAttribute("data-pane") === id); });
-    el.graph.querySelectorAll(".node[data-node]").forEach(function (n) { n.classList.toggle("is-pane-focused", n.getAttribute("data-node") === id); });
+    el.graph.querySelectorAll(".node[data-node]").forEach(function (n) {
+      var on = n.getAttribute("data-node") === id;
+      n.classList.toggle("is-pane-focused", on);
+      if (on) n.setAttribute("aria-current", "true"); else n.removeAttribute("aria-current");
+    });
     $("panel-2-body").querySelectorAll('[role="treeitem"]').forEach(function (n) { n.setAttribute("aria-selected", n.getAttribute("data-value") === id ? "true" : "false"); });
-    keepFocus(renderStatusbar);
+    keepFocus(function () { renderStageBar(); renderStatusbar(); });   /* Show Activity follows the focused pane */
   }
 
   function paneEl(id) { return el.strip.querySelector('.pane[data-pane="' + id + '"]'); }
@@ -442,6 +475,7 @@
     mutate(label, function () {
       layout.openPaneIds.splice(i, 1);
       if (layout.focusedPaneId === id) layout.focusedPaneId = layout.openPaneIds[Math.min(i, layout.openPaneIds.length - 1)] || null;
+      if (layout.graphZoom === id) layout.graphZoom = null;   /* its activity was shown beside this pane */
     });
     var next = focusedPaneId();
     if (next) focusPane(next, true);
@@ -469,6 +503,9 @@
     if (!s) return;
     mock.sessions.splice(mock.sessions.indexOf(s), 1);
     delete mock.sessionById[id];
+    delete mock.actions[id];
+    delete jumped[id];
+    if (layout.graphZoom === id) layout.graphZoom = null;
     mock.approvals.forEach(function (a) { if (a.agentId === id && a.status === "pending") a.status = "denied"; });
     var i = layout.openPaneIds.indexOf(id);
     if (i >= 0) layout.openPaneIds.splice(i, 1);
@@ -503,11 +540,12 @@
     var s = {
       id: "n" + ++sessionSeq, projectId: p.id, parentId: null, kind: def.kind, name: def.name, driver: def.driver,
       tty: "pts/" + String(70 + sessionSeq), worktree: "wt/main", status: def.status, streaming: false, tokensNum: 0, ctxPct: 0,
-      pos: { x: 0.14 + 0.18 * (n % 5), y: def.kind === "ghostty" ? 0.86 : 0.14 }, slimPos: { x: 0.5, yPx: 96 + 88 * n },
+      fn: def.kind === "harness" ? def.fn || "executor" : null, hooks: def.kind === "harness",
       transcript: [], shellLog: [], rawPty: "", command: def.command || ""
     };
     mock.sessions.push(s);
     mock.sessionById[s.id] = s;
+    if (s.hooks) mock.actions[s.id] = [];
     return s;
   }
 
@@ -686,6 +724,45 @@
     if (layout.graphFocus) { var g = graphTarget(); if (g) g.focus(); }
     else if (focusedPaneId()) focusPane(focusedPaneId(), true);
   } });
+  /* Show Activity: the graph column changes level from the project's tree to
+     one agent's actions, with that agent's pane beside it. */
+  function activityTarget() {
+    var a = doc.activeElement;
+    var n = a && a.closest ? a.closest("#graph [data-node]") : null;
+    var id = n ? n.getAttribute("data-node") : zoomId() || focusedPaneId();
+    var s = id ? mock.sessionById[id] : null;
+    return s && s.kind === "harness" ? id : null;
+  }
+  function showActivity(id) {
+    var s = mock.sessionById[id];
+    if (!s) { say(t("app.msg.noAgent")); return; }
+    if (s.kind !== "harness") { say(t("app.msg.terminalNoActivity")); return; }
+    if (zoomId() === id) { hideActivity(); return; }
+    openPane(id);
+    layout.graphZoom = id;
+    saveLayout();
+    renderStageBar();
+    renderGraph("in");
+    var target = el.graph.querySelector("#activity-list") || el.graph.querySelector("[data-act='activity-back']");
+    if (target) target.focus();
+    say(t("app.graph.zoomed", { name: s.name, count: (mock.actions[id] || []).length }));
+  }
+  function hideActivity() {
+    var id = zoomId();
+    var p = focusedProject();
+    layout.graphZoom = null;
+    saveLayout();
+    if (!id) return;
+    renderStageBar();
+    renderGraph("out");
+    var node = el.graph.querySelector('[data-node="' + id + '"]') || graphTarget();
+    if (node) node.focus();
+    if (p) say(t("app.graph.zoomedOut", { project: p.name }));
+  }
+  cmd("activity", { key: "activity", icon: "activity", checked: function () { return !!zoomId(); }, enabled: function () { return !!activityTarget(); }, why: "app.msg.noAgent", run: function () {
+    var id = activityTarget();
+    if (id === zoomId()) hideActivity(); else showActivity(id);
+  } });
   cmd("rail-left", { key: "rail-left", icon: "sidebar-left", checked: function () { return !railCollapsed("left"); }, run: function () { toggleRail("left"); } });
   cmd("rail-right", { key: "rail-right", icon: "sidebar-right", checked: function () { return !railCollapsed("right"); }, run: function () { toggleRail("right"); } });
   ["p1", "p2", "p3", "p4"].forEach(function (k, i) {
@@ -728,8 +805,8 @@
   function densityItems() { return settingRadios("density", function (v) { return t("test.density." + v); }); }
   function scaleItems() { return settingRadios("scale", function (v) { return i18n.formatPercent(+v / 100); }); }
   function scopeItems() {
-    return ["user", "org", "project"].map(function (v) {
-      return { type: "radio", label: t("menu.scope." + v), checked: layout.scopeMode === v, onSelect: function () { layout.scopeMode = v; saveLayout(); renderStatusbar(); } };
+    return ["all", "workspace", "project"].map(function (v) {
+      return { type: "radio", label: t("menu.scope." + v), checked: layout.scopeMode === v, onSelect: function () { layout.scopeMode = v; saveLayout(); renderStatusbar(); keepFocus(renderGraph); } };
     });
   }
   function projectItems() {
@@ -759,7 +836,7 @@
       { label: t("menu.file"), items: file },
       { label: t("menu.edit"), items: function () { return [mi("undo"), mi("redo"), SEP, mi("copy"), mi("paste"), SEP, mi("clear")]; } },
       { label: t("menu.view"), items: function () {
-        return [mi("palette"), SEP, mi("graph-focus"), mi("rail-left"), mi("rail-right"),
+        return [mi("palette"), SEP, mi("graph-focus"), mi("activity"), mi("rail-left"), mi("rail-right"),
           { label: t("menu.panels"), submenu: [mi("panel-1"), mi("panel-2"), mi("panel-3"), mi("panel-4")] }, SEP,
           { label: t("menu.theme"), submenu: themeItems() }, { label: t("menu.density"), submenu: densityItems() }, { label: t("menu.textSize"), submenu: scaleItems() }, SEP, mi("reset-layout")];
       } },
@@ -992,11 +1069,14 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Stage bar and graph
-     Full graph: session nodes placed from the data model above the
-     orchestrator dock. Slim graph (a pane is open): the focused project
-     only, as a column. Edges, dragging and arrow-key navigation between
-     nodes are phase 3.
+     7. Stage bar and graph (revision 2: docs/09-graph-revision.md)
+     Three views of one tree:
+       full    no pane open: the focused project's tree grows from the dock,
+               where every project sits at a size that shows its state
+       slim    a pane is open: the same tree as an indented outline, in a
+               column beside the panes
+       agent   Show Activity: the column moves one level in, to one agent
+               and the list of what it did, with its pane beside it
      ------------------------------------------------------------------------ */
   function renderStageBar() {
     var p = focusedProject();
@@ -1008,7 +1088,9 @@
       '<span class="toolbar__spacer"></span>' +
       stageButton("spawn-agent", true) + stageButton("new-terminal", true) + '<span class="toolbar__sep"></span>' + stageButton("board", true) +
       '<button type="button" class="btn btn--ghost btn--icon btn--sm" data-cmd="graph-focus" data-fk="sb:graph-focus" aria-pressed="' + (layout.graphFocus ? "true" : "false") + '"' +
-      (isEnabled(slimToggle) ? "" : ' aria-disabled="true"') + ' aria-label="' + esc(t("cmd.graph-focus")) + '" data-tooltip="' + esc(t("cmd.graph-focus")) + '" data-tooltip-kbd="key:graph-focus">' + icon("graph") + "</button>";
+      (isEnabled(slimToggle) ? "" : ' aria-disabled="true"') + ' aria-label="' + esc(t("cmd.graph-focus")) + '" data-tooltip="' + esc(t("cmd.graph-focus")) + '" data-tooltip-kbd="key:graph-focus">' + icon("graph") + "</button>" +
+      '<button type="button" class="btn btn--ghost btn--icon btn--sm" data-cmd="activity" data-fk="sb:activity" aria-pressed="' + (zoomId() ? "true" : "false") + '"' +
+      (isEnabled(commands.activity) ? "" : ' aria-disabled="true"') + ' aria-label="' + esc(t("cmd.activity")) + '" data-tooltip="' + esc(t("cmd.activity")) + '" data-tooltip-kbd="key:activity">' + icon("activity") + "</button>";
     fixStops(el.stageBar, "button");
   }
   function stageButton(id, withLabel) {
@@ -1018,42 +1100,133 @@
       ' aria-label="' + esc(label) + '" data-tooltip="' + esc(label) + '" data-tooltip-kbd="key:' + c.key + '">' + icon(c.icon, { size: "sm" }) + (withLabel ? '<span class="btn__label">' + esc(label) + "</span>" : "") + "</button>";
   }
 
+  /** A shortcut in the form aria-keyshortcuts expects, e.g. "Shift+Meta+E". */
+  function ariaKeys(id) {
+    return keys.combo(id).split("+").map(function (k) { return { mod: "Meta", ctrl: "Control", alt: "Alt", shift: "Shift" }[k] || k.toUpperCase(); }).join("+");
+  }
+
+  /** What assistive technology hears for a node: name, function, status, driver, then where it sits. */
+  function nodeLabel(s, parent, paneN) {
+    var kind = shownStatus(s);
+    var live = s.streaming && kind === "running" && !waitingForNetwork(s);
+    var bits = [s.kind === "ghostty"
+      ? t("app.graph.node.terminal", { name: s.name, driver: mock.driverLabel[s.driver] })
+      : t("app.graph.node.label", { name: s.name, fn: t("fn." + s.fn), status: waitingForNetwork(s) ? t("app.session.waitingNetwork") : t("status." + kind), driver: mock.driverLabel[s.driver] })];
+    if (live) bits.push(t("app.graph.node.live"));
+    if (parent) bits.push(t("app.graph.node.sub", { parent: parent.name }));
+    if (paneN >= 0) bits.push(t("app.graph.node.pane", { n: paneN + 1 }));
+    return bits.join(", ");
+  }
+
+  /* A node is a tree item: one Tab stop for the whole tree, arrow keys inside
+     (js/screens/graph.js). Selected = its pane is open; current = its pane has
+     the keyboard. The Show Activity button beside it is a pointer shortcut
+     for a command that is also in the node's menu and on the keyboard, so it
+     is hidden from assistive technology rather than nested in the item. */
   function nodeHtml(s, o) {
     var kind = shownStatus(s);
-    var panes = visiblePanes();
-    var n = panes.indexOf(s.id);
-    var cls = "node" + (s.kind === "ghostty" ? " node--terminal" : "") + (s.id === focusedPaneId() ? " is-pane-focused" : "") + (o.child ? " node--child" : "");
-    return '<button type="button" class="' + cls + '" data-node="' + s.id + '" data-fk="node:' + s.id + '" aria-pressed="' + (n >= 0 ? "true" : "false") + '"' +
-      (o.place ? ' style="--x:' + s.pos.x + ";--y:" + s.pos.y + '"' : "") + ">" +
-      (n >= 0 ? '<span class="badge badge--solid badge--count node__tag" data-no-l10n><span class="sr-only">' + esc(t("app.pane.number")) + " </span>" + (n + 1) + "</span>" : "") +
-      '<span class="node__head">' + statusGlyph(kind, t("status." + kind)) + '<span class="node__name" data-no-l10n>' + esc(s.name) + "</span>" +
-      (s.streaming && kind === "running" && !waitingForNetwork(s) ? '<span class="live" role="img" aria-label="' + esc(t("status.live")) + '"></span>' : "") + "</span>" +
-      '<span class="node__meta">' + (waitingForNetwork(s) ? "<span>" + esc(t("app.session.waitingNetwork")) + "</span>" : '<span data-no-l10n>' + esc(mock.driverLabel[s.driver]) + "</span>") +
-      '<span data-no-l10n>' + esc(s.tty) + "</span></span></button>";
+    var n = visiblePanes().indexOf(s.id);
+    var agent = s.kind === "harness";
+    var live = s.streaming && kind === "running" && !waitingForNetwork(s);
+    var current = s.id === focusedPaneId();
+    var cls = "node" + (agent ? "" : " node--terminal") + (current ? " is-pane-focused" : "") + (o.lead ? " node--lead" : "");
+    return '<span class="gnode' + (agent ? " gnode--agent" : " gnode--loose") + (live ? " is-live" : "") + (o.end ? " gnode--end" : "") + '" role="none">' +
+      '<button type="button" class="' + cls + '" role="treeitem" data-node="' + s.id + '" data-fk="node:' + s.id + '" tabindex="-1"' +
+      ' aria-level="' + o.level + '" aria-posinset="' + o.pos + '" aria-setsize="' + o.size + '" aria-selected="' + (n >= 0 ? "true" : "false") + '"' + (current ? ' aria-current="true"' : "") +
+      (agent ? ' aria-keyshortcuts="' + esc(ariaKeys("activity")) + '"' : "") +
+      ' aria-label="' + esc(nodeLabel(s, o.parent, n)) + '">' +
+      (n >= 0 ? '<span class="badge badge--solid badge--count node__tag" data-no-l10n>' + (n + 1) + "</span>" : "") +
+      '<span class="node__head">' + statusGlyph(kind) + '<span class="node__name" data-no-l10n>' + esc(s.name) + "</span>" +
+      (live ? '<span class="live"></span>' : "") + "</span>" +
+      '<span class="node__meta">' + (waitingForNetwork(s) ? "<span>" + esc(t("app.session.waitingNetwork")) + "</span>" : (agent ? "<span>" + esc(t("fn." + s.fn)) + "</span>" : "") + '<span data-no-l10n>' + esc(mock.driverLabel[s.driver]) + "</span>") +
+      (agent ? "" : '<span data-no-l10n>' + esc(s.tty) + "</span>") + "</span></button>" +
+      (agent
+        ? '<button type="button" class="btn btn--ghost btn--icon btn--sm gnode__action" tabindex="-1" aria-hidden="true" data-act="node-activity" data-id="' + s.id + '" aria-pressed="' + (o.lead ? "true" : "false") + '"' +
+          ' aria-label="' + esc(t("app.graph.activity.of", { name: s.name })) + '" data-tooltip="' + esc(t("app.graph.activity.of", { name: s.name })) + '" data-tooltip-kbd="key:activity">' + icon("activity", { size: "sm" }) + "</button>"
+        : "") + "</span>";
   }
 
-  function orchestratorHtml(p, focused) {
-    return '<button type="button" class="node' + (focused ? " node--orchestrator" : "") + '" data-orch="' + p.id + '" data-fk="orch:' + p.id + '"' + (focused ? ' aria-current="true"' : "") + ">" +
-      '<span class="node__head">' + icon(folderDenied(p.id) ? "lock" : "project") + '<span class="node__name" data-no-l10n>' + esc(p.name) + "</span>" + signalsHtml(counts(p.id)) + "</span>" +
-      '<span class="node__meta"><span>' + esc(t(focused ? "app.graph.orchestrator" : "app.graph.background")) + "</span>" + (focused ? '<span data-no-l10n>' + esc(p.branch) + "</span>" : "") + "</span></button>";
+  /** The tree of sessions under the given roots. lead marks the agent the column is zoomed into. */
+  function treeHtml(p, roots, label, lead) {
+    var all = sessionsOf(p.id);
+    function lastAgent(list) {
+      var last = -1;
+      list.forEach(function (x, i) { if (x.kind === "harness") last = i; });
+      return last;
+    }
+    /* end: the last sibling that has an edge, which is where the outline's rail stops. */
+    function branch(s, level, i, size, parent, end) {
+      var kids = all.filter(function (c) { return c.parentId === s.id; });
+      var last = lastAgent(kids);
+      return '<div class="branch" role="none">' + nodeHtml(s, { level: level, pos: i + 1, size: size, parent: parent, lead: s.id === lead, end: end }) +
+        (kids.length ? '<div class="branch__kids" role="group">' + kids.map(function (c, j) { return branch(c, level + 1, j, kids.length, s, j === last); }).join("") + "</div>" : "") + "</div>";
+    }
+    var lastRoot = lastAgent(roots);
+    return '<div class="gtree" role="tree" aria-multiselectable="true" aria-label="' + esc(label) + '" aria-describedby="graph-hint">' +
+      roots.map(function (s, i) { return branch(s, 1, i, roots.length, null, i === lastRoot); }).join("") + "</div>";
+  }
+  function rootsOf(p) {
+    var all = sessionsOf(p.id);
+    /* Agents first, then the person's own terminals; a sub-agent whose parent has ended moves up a level. */
+    var top = all.filter(function (x) { return !x.parentId || all.indexOf(mock.sessionById[x.parentId]) < 0; });
+    return top.filter(function (x) { return x.kind === "harness"; }).concat(top.filter(function (x) { return x.kind !== "harness"; }));
+  }
+  function hintHtml() {
+    return '<p class="sr-only" id="graph-hint">' + esc(t("app.graph.hint", { key: keys.label("key:activity") })) + "</p>";
   }
 
-  /* Background orchestrators that fit on one dock row; the rest are behind "N more projects". */
-  var lastDockSlots = -1;
-  function dockSlots() {
-    var room = el.stage.clientWidth - px("--node-orchestrator-min-w") - px("--dock-more-w") - px("--dock-pad") * 2;
-    lastDockSlots = Math.max(0, Math.min(4, Math.floor(room / px("--dock-slot-w"))));
-    return lastDockSlots;
+  /* Projects are drawn at three sizes: in focus, passive (work going on in the
+     background) and inactive. Size is never the only signal: the one in focus
+     has a heavier accent outline, says "in focus" and is marked current; a
+     passive one shows its counts; an inactive one is one line with a dashed
+     outline. */
+  function projectNodeHtml(p, state) {
+    var c = counts(p.id);
+    var label = t("app.graph.project.label", { name: p.name, state: t("app.graph." + (state === "passive" ? "background" : state)), signals: signalsLabel(c) });
+    return '<button type="button" class="node node--project node--' + state + '" data-orch="' + p.id + '" data-state="' + state + '" data-fk="orch:' + p.id + '"' +
+      (state === "focus" ? ' aria-current="true"' : "") + ' aria-label="' + esc(label) + '"' +
+      (state === "focus" ? "" : ' data-tooltip="' + esc(p.name + " \u00b7 " + t("app.graph." + (state === "passive" ? "background" : "inactive"))) + '"') + ">" +
+      '<span class="node__head">' + icon(folderDenied(p.id) ? "lock" : "project", state === "inactive" ? { size: "sm" } : undefined) + '<span class="node__name" data-no-l10n>' + esc(p.name) + "</span>" +
+      (state === "focus" ? signalsHtml(c) : "") + "</span>" +
+      (state === "focus" ? '<span class="node__meta"><span>' + esc(t("app.graph.focus")) + '</span><span data-no-l10n>' + esc(p.branch) + "</span></span>" : "") +
+      (state === "passive" ? '<span class="node__row">' + signalsHtml(c) + "</span>" : "") +
+      "</button>";
+  }
+
+  /* Which projects fit in the dock, in Panel 1 order. Passive projects are
+     placed before inactive ones; the rest are behind "N more projects". */
+  var lastDock = null;
+  function dockFit(p) {
+    var list = projects();
+    var gap = px("--space-3");
+    var room = el.stage.clientWidth - px("--dock-pad") * 2 - px("--node-project-focus-w") - px("--dock-more-w") - gap;
+    var state = {};
+    var full = false;
+    state[p.id] = "focus";
+    ["passive", "inactive"].forEach(function (want) {
+      var w = px("--node-project-" + want + "-w") + gap;
+      list.forEach(function (x) {
+        if (full || x.id === p.id || projectState(x) !== want) return;
+        if (room < w) { full = true; return; }
+        room -= w;
+        state[x.id] = want;
+      });
+    });
+    var shown = list.filter(function (x) { return !!state[x.id]; });
+    return { shown: shown, state: state, rest: list.length - shown.length, key: shown.map(function (x) { return x.id + state[x.id].charAt(0); }).join(",") };
   }
 
   function dockHtml(p) {
-    var bg = projects().filter(function (x) { return x.status === "bg" && x.id !== p.id; });
-    var shown = bg.slice(0, dockSlots());
-    var rest = projects().length - 1 - shown.length;
-    return '<div class="graph__dock" role="toolbar" aria-label="' + esc(t("app.graph.dock")) + '">' + orchestratorHtml(p, true) +
-      shown.map(function (x) { return orchestratorHtml(x, false); }).join("") +
-      (rest > 0 ? '<button type="button" class="btn btn--sm" data-more-projects data-fk="orch:more">' + esc(t("app.graph.more", { count: rest })) + "</button>" : "") + "</div>";
+    var fit = dockFit(p);
+    lastDock = fit.key;
+    return '<div class="graph__dock" role="toolbar" aria-label="' + esc(t("app.graph.dock")) + '">' +
+      fit.shown.map(function (x) { return projectNodeHtml(x, fit.state[x.id]); }).join("") +
+      (fit.rest > 0 ? '<button type="button" class="btn btn--sm" data-more-projects data-fk="orch:more">' + esc(t("app.graph.more", { count: fit.rest })) + "</button>" : "") + "</div>";
   }
+
+  function treeDown() { return settings.get("tree") === "down"; }
+  /** Parts in visual order: the tree grows away from the dock, upward by default. */
+  function stacked(tree, dock) { return treeDown() ? dock + tree : tree + dock; }
 
   function graphBody(p) {
     var s = st();
@@ -1064,55 +1237,69 @@
       return '<div class="graph__center">' + emptyHtml({ icon: "project", title: t("app.empty.firstRun.title"), desc: t("app.empty.firstRun.desc"), actions: cmdButton("add-project", "btn--primary") }) + "</div>";
     }
     if (folderDenied(p.id)) {
-      return '<div class="graph__center">' + emptyHtml({
+      return stacked('<div class="graph__center">' + emptyHtml({
         icon: "lock", variant: "warning", title: t("app.empty.denied.title"), desc: t("app.empty.denied.desc", { os: t("app.os." + settings.get("platform")), path: p.cwd }),
         actions: '<button type="button" class="btn btn--sm btn--primary" data-act="choose-again" data-fk="e:choose">' + esc(t("app.empty.denied.choose")) + '</button><button type="button" class="btn btn--sm" data-act="allow-help" data-fk="e:how">' + esc(t("app.empty.denied.how")) + "</button>"
-      }) + "</div>" + dockHtml(p);
+      }) + "</div>", '<div class="graph__dockbar">' + dockHtml(p) + "</div>");
     }
-    var list = sessionsOf(p.id);
-    if (!list.length) {
-      return '<div class="graph__center">' + emptyHtml({ icon: "agent", title: t("app.empty.noSessions.title"), desc: t("app.empty.noSessions.desc"), actions: cmdButton("spawn-agent", "btn--primary") + cmdButton("new-terminal") }) + "</div>" + dockHtml(p);
+    if (!sessionsOf(p.id).length) {
+      return stacked('<div class="graph__center">' + emptyHtml({ icon: "agent", title: t("app.empty.noSessions.title"), desc: t("app.empty.noSessions.desc"), actions: cmdButton("spawn-agent", "btn--primary") + cmdButton("new-terminal") }) + "</div>",
+        '<div class="graph__dockbar">' + dockHtml(p) + "</div>");
     }
     var hidden = layout.graphFocus ? visiblePanes().length : 0;
     return (hidden ? '<div class="pane__notice"><span class="grow">' + esc(t("app.graph.panesHidden", { count: hidden })) + '</span><button type="button" class="btn btn--sm" data-cmd="graph-focus" data-fk="g:show">' + esc(t("app.graph.showPanes")) + "</button></div>" : "") +
-      '<div class="graph__scroll"><div class="graph__nodes" role="toolbar" aria-label="' + esc(t("app.graph.nodes", { project: p.name })) + '">' +
-      list.map(function (x) { return nodeHtml(x, { place: true }); }).join("") + "</div>" + dockHtml(p) + "</div>";
+      '<div class="graph__scroll"><div class="graph__canvas">' + stacked(treeHtml(p, rootsOf(p), t("app.graph.nodes", { project: p.name })), dockHtml(p)) + "</div></div>" + hintHtml();
   }
 
+  /* Narrow column beside the panes: the same tree as an indented outline. */
   function slimBody(p) {
-    var list = sessionsOf(p.id);
-    var ordered = [];
-    list.filter(function (x) { return !x.parentId; }).forEach(function (x) {
-      ordered.push({ s: x, child: false });
-      list.filter(function (c) { return c.parentId === x.id; }).forEach(function (c) { ordered.push({ s: c, child: true }); });
-    });
-    /* The spine grows upward from the orchestrator; the project switcher sits at its base. */
-    return '<div class="graph__spine" role="toolbar" aria-orientation="vertical" aria-label="' + esc(t("app.graph.nodes", { project: p.name })) + '">' +
-      ordered.map(function (x) { return nodeHtml(x.s, { child: x.child }); }).join("") + "</div>" +
-      '<div class="graph__foot">' + orchestratorHtml(p, true) +
+    var spine = '<div class="graph__spine">' + treeHtml(p, rootsOf(p), t("app.graph.nodes", { project: p.name })) + "</div>";
+    var foot = '<div class="graph__foot">' + projectNodeHtml(p, "focus") +
       '<label class="sr-only" for="graph-project">' + esc(t("app.graph.switch")) + '</label><span class="select select--sm"><select class="select__native" id="graph-project" data-fk="g:select" data-no-l10n>' +
       projects().map(function (x) { return '<option value="' + x.id + '"' + (x.id === p.id ? " selected" : "") + ">" + esc(x.name) + "</option>"; }).join("") +
       "</select>" + icon("chevron-down", { size: "sm", cls: "select__chevron" }) + "</span></div>";
+    return stacked(spine, foot) + hintHtml();
   }
 
-  function renderGraph() {
+  /* One level in: the agent, the agents above and below it, and what it did.
+     js/screens/graph.js fills the activity list. */
+  function agentBody(p, s) {
+    var top = s;
+    while (top.parentId && mock.sessionById[top.parentId] && mock.sessionById[top.parentId].projectId === p.id) top = mock.sessionById[top.parentId];
+    return '<div class="graph__bar"><button type="button" class="btn btn--ghost btn--sm graph__back" data-act="activity-back" data-fk="g:back" aria-label="' + esc(t("app.graph.back", { project: p.name })) + '"' +
+      ' data-tooltip="' + esc(t("app.graph.back", { project: p.name })) + '" data-tooltip-kbd="key:activity">' + icon("chevron-left", { size: "sm" }) + '<span class="truncate" data-no-l10n>' + esc(p.name) + "</span></button></div>" +
+      '<div class="graph__lineage">' + treeHtml(p, [top], t("app.graph.lineage", { name: top.name }), s.id) + "</div>" +
+      '<section class="activity" id="activity" data-session="' + s.id + '" aria-labelledby="activity-h"></section>' + hintHtml();
+  }
+
+  /** change: "in" or "out" when the column moves between the project and one agent. */
+  function renderGraph(change) {
     var p = focusedProject();
     var slim = isSlim() && !!p;
+    var zoom = slim ? zoomId() : null;
+    var before = hook("graphBefore", el.graph);
     el.graph.classList.toggle("graph--slim", slim);
-    el.graph.innerHTML = slim ? slimBody(p) : graphBody(p);
-    /* js/screens/graph.js adds edges, dragging, spatial arrow keys and the scope card. */
-    if (hook("graph", el.graph, { slim: slim, project: p }) !== true) {
-      el.graph.querySelectorAll('[role="toolbar"]').forEach(function (bar) {
-        if (bar.getAttribute("aria-orientation") === "vertical") ui.roving(bar, "button", { orientation: "vertical", wrap: false });
-        else ui.toolbar(bar);
-      });
-    }
+    el.graph.classList.toggle("graph--agent", !!zoom);
+    el.graph.innerHTML = zoom ? agentBody(p, mock.sessionById[zoom]) : slim ? slimBody(p) : graphBody(p);
+    /* js/screens/graph.js adds the scope card, edges, arrow keys, the activity list and motion. */
+    hook("graph", el.graph, { slim: slim, project: p, zoom: zoom, before: before, change: typeof change === "string" ? change : null });
     var select = $("graph-project");
     if (select) select.addEventListener("change", function () { focusProject(select.value); });
   }
 
   function graphTarget() {
-    return el.graph.querySelector('.node[tabindex="0"]') || el.graph.querySelector("button:not([aria-disabled='true']), select") || el.stage;
+    return el.graph.querySelector('.node[tabindex="0"]') || el.graph.querySelector("button:not([aria-disabled='true']):not([tabindex='-1']), select") || el.stage;
+  }
+
+  /** Activity list: show the pane as it was at one action (stands in for scrolling the terminal's history). */
+  function showInPane(sessionId, action) {
+    var s = mock.sessionById[sessionId];
+    if (!s || !action) return;
+    jumped[sessionId] = action;
+    keepFocus(renderStrip);
+    var pane = paneEl(sessionId);
+    if (pane) pane.scrollIntoView({ block: "nearest", inline: "nearest" });
+    say(t("app.activity.shown", { name: s.name, time: i18n.formatTime(new Date(action.at)) }));
   }
 
   /* ------------------------------------------------------------------------
@@ -1153,6 +1340,14 @@
     var cwd = esc(p.cwd + "/" + s.worktree);
     var cursor = '<span class="term__cursor"></span>';
     var probe = '<span class="pane__probe" aria-hidden="true">MMMMMMMMMM</span>';
+    /* Show in Pane (activity list): stands in for the terminal scrolled back to that action. */
+    var j = jumped[s.id];
+    if (j) {
+      var tool = { command: "Bash", edit: "Edit", read: "Read", tool: "Tool", approval: "Bash", spawn: "Task", message: "" }[j.kind];
+      return probe + L('<span class="t-bold">' + esc(mock.driverLabel[s.driver]) + '</span> <span class="t-dim">\u00b7 ' + cwd + "</span>") + L("") +
+        L('<span class="t-green">\u23fa</span> ' + (tool ? '<span class="t-bold">' + tool + "</span>(" + esc(j.detail) + ")" : esc(j.detail))) +
+        L('  <span class="' + (j.result === "error" ? "t-red" : "t-dim") + '">\u23bf ' + esc(t("status." + j.result)) + "</span>");
+    }
     if (s.kind === "ghostty") {
       if (cleared[s.id]) return probe + L('<span class="t-green">\u276f</span> ' + cursor);
       if (s.command) return probe + L('<span class="t-dim">' + cwd + "</span>") + L('<span class="t-green">\u276f</span> ' + esc(s.command)) + L(cursor);
@@ -1236,6 +1431,7 @@
       if (st() === "error") notice = '<div class="pane__notice">' + icon("plug", { size: "sm" }) + "<span>" + esc(t("app.pane.stale")) + "</span></div>";
       else if (kind === "starting") notice = '<div class="pane__notice" role="status"><span class="spinner spinner--sm" aria-hidden="true"></span><span>' + esc(t("app.pane.starting", { driver: mock.driverLabel[s.driver] })) + "</span></div>";
       else if (waitingForNetwork(s)) notice = '<div class="pane__notice">' + icon("wifi-off", { size: "sm" }) + "<span>" + esc(t("app.pane.waitingNetwork")) + "</span></div>";
+      else if (jumped[id]) notice = '<div class="pane__notice" data-jumped>' + icon("clock", { size: "sm" }) + '<span class="grow">' + esc(t("app.pane.jumped", { time: i18n.formatTime(new Date(jumped[id].at)) })) + '</span><button type="button" class="btn btn--sm" data-pane-act="live" data-fk="pb:' + id + ':live">' + esc(t("app.pane.live")) + "</button></div>";
       else if (kind === "error") notice = '<div class="pane__notice">' + statusGlyph("error") + '<span class="grow">' + esc(t("app.pane.exited", { code: 1 })) + '</span><button type="button" class="btn btn--sm" data-pane-act="restart" data-fk="pb:' + id + ':restart">' + esc(t("app.pane.restart")) + "</button></div>";
       body = '<div class="pane__body">' + notice +
         '<div class="term pane__term" tabindex="0" role="group" data-fk="term:' + id + '" aria-label="' + esc(t("app.pane.terminal", { name: info.name })) + '" data-no-l10n>' +
@@ -1408,7 +1604,7 @@
     var info = id ? paneInfo(id) : null;
     var g = id ? geom[id] : null;
     var scope = layout.scopeMode;
-    var c = counts(scope === "project" && p ? p.id : null);
+    var c = scopeCounts(scope);
 
     el.statusbar.innerHTML =
       core + offline +
@@ -1686,6 +1882,7 @@
       { label: t(open ? "cmd.focus-pane" : "cmd.open-pane"), shortcut: "key:open", onSelect: function () { openPane(id); } },
       { label: t("cmd.interrupt"), disabled: !coreOk(), onSelect: function () { interrupt(id); } }
     ];
+    if (s.kind === "harness") items.splice(1, 0, { type: "checkbox", checked: zoomId() === id, label: t("cmd.activity"), shortcut: "key:activity", onSelect: function () { showActivity(id); } });
     if (open) items.push({ label: t("cmd.detach"), onSelect: function () { detachPane(id); } });
     items.push(SEP, { label: t("cmd.end-session"), danger: true, disabled: !coreOk(), onSelect: function () { endSession(id); } });
     return items;
@@ -1710,7 +1907,7 @@
     });
     ui.contextMenu(el.graph, function (e) {
       var node = attr(e, "[data-node]", "data-node");
-      if (node) return sessionMenu(node).concat(hook("nodeMenu", node) || []);
+      if (node) return sessionMenu(node);
       var orch = attr(e, "[data-orch]", "data-orch");
       return orch ? projectMenu(orch) : null;
     });
@@ -1751,7 +1948,8 @@
     if ((hit = node.closest("[data-node]"))) { openPane(hit.getAttribute("data-node")); return; }
     if ((hit = node.closest("[data-orch]"))) {
       var pid = hit.getAttribute("data-orch");
-      if (pid === focusedId()) run("board"); else focusProject(pid);
+      if (pid === focusedId()) run("board");
+      else { focusProject(pid); var root = el.graph.querySelector('[data-orch="' + pid + '"]'); if (root) root.focus(); }
       return;
     }
     if (node.closest("[data-more-projects]") || node.closest("[data-switch-project]")) { openPalette({ projectsOnly: true, placeholder: t("menu.switchProject") }); return; }
@@ -1761,6 +1959,7 @@
       if (what === "detach") detachPane(id);
       else if (what === "interrupt") interrupt(id);
       else if (what === "restart") restartSession(id);
+      else if (what === "live") { delete jumped[id]; keepFocus(renderStrip); var term = paneTarget(id); if (term) term.focus(); }
       else if (what === "clear") { cleared[id] = true; keepFocus(renderStrip); say(t("app.msg.cleared", { name: paneInfo(id).name })); }
       return;
     }
@@ -1878,8 +2077,8 @@
 
     if ("ResizeObserver" in global) {
       new ResizeObserver(function () {
-        var before = lastDockSlots;
-        if (before >= 0 && dockSlots() !== before && !isSlim()) keepFocus(renderGraph);
+        var p = focusedProject();
+        if (p && lastDock !== null && !isSlim() && dockFit(p).key !== lastDock) keepFocus(renderGraph);
       }).observe(el.stage);
       new ResizeObserver(function () {
         if (el.window.hidden || !el.window.clientWidth) return;   /* minimized or closed: keep sizes as they are */
@@ -1925,6 +2124,8 @@
     openPane: openPane, focusPane: focusPane, detachPane: detachPane, movePaneTo: movePaneTo, endSession: endSession, interrupt: interrupt,
     focusProject: focusProject, addSession: addSession, removeSession: removeSession, openSpawnDialog: openSpawnDialog, paneBase: paneBase, newTerminal: newTerminal,
     togglePanel: togglePanel, revealPanel: revealPanel, openPalette: openPalette, queueRouter: queueRouter, checkUpdates: checkUpdates,
+    scopeCounts: scopeCounts, workspaceOf: workspaceOf, projectState: projectState, zoomId: zoomId, showActivity: showActivity, hideActivity: hideActivity,
+    showInPane: showInPane, renderStrip: renderStrip, statusGlyph: statusGlyph,
     graphTarget: graphTarget, panelTarget: panelTarget, paneEl: paneEl, sessionMenu: sessionMenu, projectMenu: projectMenu
   };
 

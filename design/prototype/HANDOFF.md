@@ -19,6 +19,7 @@ The prototype is deliberately not a replica of any of the three looks. It specif
 | 1 | Design tokens, base styles, components, showcase | Approved |
 | 2 | App shell (`index.html`): simulated window, title bar and menus per platform, rails and panels, centre stage frame, pane strip, router bar, status bar, shell-level states | Approved |
 | 3 | Screens: graph (edges, moving nodes, scope card), pane map and pane reordering, board, panels 1–4, router, settings, first run and Add Project | Approved |
+| 4 | Graph revision 2: the graph as a tree, projects at three sizes, Show Activity, scope All / Workspace / Project (section 13; `fable/docs/09-graph-revision.md`) | Waiting for approval |
 
 Related documents: `fable/docs/01-discovery-and-strategy.md` (personas, information architecture, navigation, desktop patterns), `fable/docs/03-screens-and-flows.md` (every screen: layout, resizing, the eight states, destructive actions, microcopy) and `fable/docs/06-self-review.md` (the Step 6 review: what was checked, risks, open questions, trade-offs).
 
@@ -71,7 +72,7 @@ fable/
 │       │                      rails, panes, undo, persistence, state simulation
 │       └── screens/           one file per screen area; each registers on Talos.screens
 │           ├── panels.js      Panels 1–4, Approve All, event ticker
-│           ├── graph.js       edges, node moves, scope card, pane map, pane drag
+│           ├── graph.js       tree edges, graph keys, activity list, motion, scope card, pane map, pane drag
 │           ├── board.js       the Board pane and the card dialog
 │           ├── router.js      router combobox, commands, history
 │           └── dialogs.js     Settings, Add Project, permission help, release notes
@@ -308,6 +309,7 @@ Source of truth: `css/tokens.css`. Scopes are attributes, valid on `<html>` or a
 | `--duration-blink` | `1100ms` |  |
 | `--duration-shimmer` | `1400ms` |  |
 | `--duration-indeterminate` | `1600ms` |  |
+| `--duration-flow` | `900ms` | one dash travelling along a live edge |
 | `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` |  |
 | `--ease-out` | `cubic-bezier(0, 0, 0.2, 1)` |  |
 | `--ease-in` | `cubic-bezier(0.4, 0, 1, 1)` |  |
@@ -452,6 +454,16 @@ Source of truth: `css/tokens.css`. Scopes are attributes, valid on `<html>` or a
 | `--graph-grid` | `24px` |  |
 | `--graph-dot-size` | `1px` |  |
 | `--graph-edge-w` | `1.5px` |  |
+| `--node-w` | `11rem` | 176  agent and terminal nodes |
+| `--node-project-focus-w` | `15rem` | 240  the project in focus |
+| `--node-project-passive-w` | `11rem` | 176  a project working in the background |
+| `--node-project-inactive-w` | `7.5rem` | 120  a project with nothing running |
+| `--node-action-size` | `var(--control-h-sm)` | 24  Show Activity button on a node |
+| `--tree-gap-x` | `var(--space-4)` | 16  between sibling branches |
+| `--tree-gap-y` | `var(--space-10)` | 40  between levels: room for the edges |
+| `--tree-indent` | `var(--space-5)` | 20  per level in the narrow column |
+| `--tree-rail-inset` | `var(--space-2)` | 8   where the rail leaves its parent in the narrow column |
+| `--graph-edge-dash` | `6px` | dash and gap of a live edge |
 | `--opacity-disabled` | `0.5` | Opacity |
 | `--opacity-muted` | `0.72` |  |
 
@@ -528,7 +540,6 @@ Source of truth: `css/tokens.css`. Scopes are attributes, valid on `<html>` or a
 | `--dock-pad` | `12px` |  |
 | `--router-max-w` | `52rem` |  |
 | `--pane-title-min-w` | `3rem` |  |
-| `--dock-slot-w` | `13.5rem` | room one background orchestrator needs in the dock (216 at 16px) |
 | `--dock-more-w` | `10rem` | room kept for the "N more projects" button |
 | `--filter-stale` | `grayscale(1)` | last-known terminal output: colour removed, contrast kept |
 
@@ -544,6 +555,7 @@ Source of truth: `css/tokens.css`. Scopes are attributes, valid on `<html>` or a
 | `--tele-tokens-w` | `22%` |  |
 | `--tele-pct-w` | `2.5rem` |  |
 | `--scope-count-min-w` | `4.75rem` | Graph extras |
+| `--activity-glyph-w` | `1rem` | 16  result glyph column in the activity list |
 | `--panemap-chip-max-w` | `11rem` |  |
 | `--drag-edge` | `48px` | distance from a strip edge at which dragging scrolls it |
 | `--opacity-dragging` | `0.5` |  |
@@ -614,7 +626,7 @@ Class names are in `css/components.css`. State hooks: real pseudo-classes and AR
 | Signal triad | yes | yes (large) | yes (large) | — | — | — | — | zero counts dim | sm, lg |
 | Banner | neutral | — | via actions | — | — | spinner variant | danger | — | info, warning, success |
 | Empty state | neutral | — | via actions | — | — | — | danger | is the empty state | warning (permission) |
-| Graph node | yes | yes | yes | dragging | inactive | starting | error | — | selected, pane-focused |
+| Graph node | yes | yes | yes | — | inactive | starting | error | — | selected, pane-focused, lead; project: focus, passive, inactive |
 | Terminal placeholder | yes | — | yes (frame) | — | — | — | — | — | text selection |
 
 ### 5.2 Keyboard and semantics
@@ -813,7 +825,7 @@ Still platform-neutral in phase 1 and switched in phase 2 with the shell: window
 20. What does the router's `/plan` command do? Default: it adds a card to Future Plans in the focused project. (Step 3, Q8.)
 21. What does Talos log, and does anything leave the machine (telemetry, crash reports)? The Privacy text in Settings and "Nothing leaves your machine" on the first-run card depend on the answer. Default: a local log of app events and errors, nothing uploaded. (Step 3, Q9.)
 22. Is Talos sandboxed (Mac App Store, Flatpak, MSIX)? The "How to Allow Access" steps and the folder-permission flow depend on it. Default: generic steps per platform. (Step 3, Q10.)
-23. Should board card order and graph node positions be stored by the core (shared between machines) or per installation? Default: per installation, with the layout.
+23. Should board card order be stored by the core (shared between machines) or per installation? Default: per installation, with the layout. (Graph node positions are no longer stored: the tree lays itself out, section 13.)
 
 ---
 
@@ -847,7 +859,7 @@ Stored as one object, saved on every change:
   windowSize, focusedProjectId, focusedPaneId, graphFocus, routerQueue }   // added
 ```
 
-Undo and redo are snapshots of this object (50 steps); since phase 3 the same history also holds board edits and graph node moves, each as its own step. Rails also have a transient "collapsed because the window is narrow" flag that is not saved; it is part of each undo step so undoing an expand at a narrow width collapses the rail again.
+Undo and redo are snapshots of this object (50 steps); since phase 3 the same history also holds board edits, each as its own step (graph node moves were removed in revision 2). Rails also have a transient "collapsed because the window is narrow" flag that is not saved; it is part of each undo step so undoing an expand at a narrow width collapses the rail again.
 
 ### 11.4 Shortcuts the browser reserves
 
@@ -869,7 +881,7 @@ Copy and Paste are never intercepted; the browser (and later the OS) handles the
 ### 11.5 Keyboard and focus (phase 2 additions)
 
 - **Regions**: Panel 1, Panel 2, graph, each pane, router, Panel 3, Panel 4 (a collapsed rail counts as one region, its bar). Focus Next / Previous Region walks them in visual order and mirrors in RTL.
-- **One Tab stop per group**: menu bar, window-size selector, each list, the project bar, each pane header, the graph's nodes, the dock, each collapsed rail bar. Arrow keys move inside.
+- **One Tab stop per group**: menu bar, window-size selector, each list, the project bar, each pane header, the graph's tree, the dock, each collapsed rail bar. Arrow keys move inside.
 - **Focus is never lost on re-render.** Every re-rendered control carries a stable key; after a render, focus returns to the same logical control, or to centre stage if it no longer exists.
 - **After an action, focus goes somewhere useful**: opening a pane focuses its terminal; detaching focuses the neighbouring pane or the graph; collapsing a rail focuses its bar; collapsing a panel focuses its header; closing a dialog returns to the opener.
 - **Messages** go to one polite live region in the status bar; errors that need action use an `alert` banner.
@@ -905,8 +917,8 @@ The shell (`app.js`) owns layout, commands, undo and persistence. Each screen fi
 ### 12.3 Behaviours worth copying exactly
 
 - **One Tab stop per collection, everywhere.** Projects, the session tree, the event list, approval cards, graph nodes, the dock, pane map chips and board cards are each one Tab stop with arrow keys inside. Buttons that belong to a card (Approve, Deny, Dispatch) are in the Tab order only while that card has focus.
-- **Every drag has a keyboard equivalent with the same result and the same undo step**: node (Alt+Arrow, or Move Node in its menu), board card (Alt+Arrow, or Move To in its menu), pane (Move Pane Left / Right). Esc cancels a drag in progress.
-- **Spatial arrow keys in the graph.** The next node is the nearest one whose centre lies within a cone of about 63° of the arrow's direction; nothing happens if there is none. The dock is part of the same space.
+- **Every drag has a keyboard equivalent with the same result and the same undo step**: board card (Alt+Arrow, or Move To in its menu), pane (Move Pane Left / Right). Graph nodes are no longer dragged (section 13). Esc cancels a drag in progress.
+- **Spatial arrow keys in the graph.** The next node is the nearest one whose centre lies within a cone of about 63° of the arrow's direction. Up and Down fall back to the nearest node on that side, so no node is a dead end. The dock is part of the same space. Home, End and typing a name were added in revision 2 (section 13).
 - **Optimistic, with rollback.** Approve, Deny and every board edit show at once. A rejection restores the previous state, explains itself in a toast, and never enters the undo history.
 - **Enter in a dialog field performs the dialog's main action.** Destructive buttons (Delete Card) are never the default button. (The QA run caught exactly this bug.)
 - **The Event Bus keeps its place.** While scrolled away from the newest event, new events do not move the list; a "N new events" button returns to the top. Bursts are drawn once per frame.
@@ -918,7 +930,10 @@ The shell (`app.js`) owns layout, commands, undo and persistence. Each screen fi
 | Where | Key | Result |
 |---|---|---|
 | Graph node | Arrow keys | Nearest node in that direction |
-| Graph node | Alt+Arrow | Move the node |
+| Graph node | Home · End · letters | First node · last node · the node whose name starts with what was typed |
+| Graph node | Enter | Open or focus its pane |
+| Graph node, or a focused agent pane | Shift+Cmd+E (Ctrl+Shift+E) | Show Activity, and back |
+| Activity list | Arrows, Page Up/Down, Home, End · Enter · Esc | Move · show that moment in the pane · back to the project |
 | Board card | Arrow keys, Home, End | Move focus |
 | Board card | Alt+Arrow | Move the card |
 | Board card | Enter · Delete | Open · delete |
@@ -945,7 +960,76 @@ Not covered by automation: the same list as section 11.6, plus pointer dragging 
 |---|---|
 | Approval card | Default; long command scrolling inside the card; offline with a networked agent (note, decisions disabled); core disconnected (decisions disabled) |
 | Board card | Future Plans with Dispatch; linked agent running; title cut at 2 lines and description at 3; agent still connecting; read-only; dragging; loading skeleton; empty-column drop target |
-| Scope card | All projects; one project; all zeros. The User / Org / Project control is live and recounts. |
+| Scope card | All projects; one project; all zeros. The All / Workspace / Project control is live and recounts. |
+| Graph node | Added in revision 2: function and driver on line 2; the agent whose activity is shown; projects in focus (240), passive (176) and inactive (120). |
+| Graph tree as an outline | The narrow column: two levels, rails and ticks, a live tick, a terminal without a tick, pane 1 focused. Up and Down move between nodes. |
+| Activity row | Waiting, completed and error results in a 264 column. Arrow keys move the selection. |
 | Event row | Current-project list and All list (project name leads; a long message is cut with the full text in its title). Arrow keys move the selection. |
 
 The markup is the same as the screens produce. Keyboard behaviour is the same (one Tab stop per group, arrow keys between cards, A and D on an approval card), but actions answer with a toast that says what the app would do instead of changing data. `qa-phase1.js` has 18 checks for this section.
+
+## 13. Graph revision 2
+
+Full specification: `fable/docs/09-graph-revision.md`. This section lists what a reader of sections 1 to 12 must unlearn, and what the checks now cover.
+
+### 13.1 What replaces what
+
+| Sections 1 to 12 say | Now |
+|---|---|
+| Nodes have positions (`pos`, `slimPos`) and can be dragged, nudged with Alt+Arrow, and reset | The tree lays itself out. `pos`, `slimPos`, `data.nodePos`, Reset Layout and Move Node are gone. |
+| The dock shows the focused orchestrator and up to four background ones | The dock shows every project that fits, at three sizes by state, in Panel 1 order |
+| The slim graph is a flat spine | The slim graph is the same tree as an outline with rails |
+| A node is a toggle button (`aria-pressed`) in a toolbar | A node is a tree item (`aria-selected` = pane open, `aria-current` = pane focused) with level and position |
+| Scope: User, Org, Project | Scope: All, Workspace, Project. A saved "user" loads as "all", "org" as "workspace". |
+| Layout state has no graph level | `graphZoom`: the session whose activity is shown, or null |
+
+### 13.2 Structure
+
+```text
+.graph                      full
+  .graph__top               scope card
+  .graph__scroll
+    svg.graph__edges        drawn from layout offsets; aria-hidden
+    .graph__canvas
+      .gtree[role=tree]     .branch > .gnode > button.node[role=treeitem] (+ .gnode__action), .branch__kids[role=group]
+      .graph__dock          button.node.node--project.node--focus | --passive | --inactive, "N more projects"
+.graph.graph--slim          outline: .graph__spine > .gtree, .graph__foot (project node, project switcher)
+.graph.graph--slim.graph--agent
+  .graph__bar               Back
+  .graph__lineage > .gtree  the agent, its ancestors and sub-agents
+  section.activity          head, then .vlist#activity-list[role=listbox] of .event.event--action
+```
+
+`[data-tree="up" | "down"]` on `<html>` (test toolbar) flips the growth direction; the markup order follows it so reading order matches the screen.
+
+### 13.3 Data added to the mock
+
+| Field | Meaning |
+|---|---|
+| `Project.workspaceId`, `mock.workspaces` | A project belongs to exactly one workspace (OQ-05) |
+| `Session.fn` | The function the agent was spawned for; `null` for a terminal |
+| `Session.hooks` | Whether its CLI reports actions. In the product this comes from the provider's data file. |
+| `mock.actions[sessionId]` | `{ id, at, kind, detail, result }`, newest first. `kind`: command, edit, read, tool, approval, spawn, message. `result`: done, error, waiting, running. |
+
+These are generated after the original seeded data from a second generator, so every earlier count is unchanged.
+
+### 13.4 Native mapping
+
+- The tree is a custom layout: one row per level, a parent centred over its children, fixed node widths that follow the text size. Edges are a drawing layer under the nodes.
+- Expose it as an outline to assistive technology (macOS: `AXOutline` with rows and disclosure levels; Windows: `Tree` and `TreeItem` with `Level`, `PositionInSet`, `SizeOfSet`; GTK: `tree` and `tree-item`).
+- The activity list is a recycling list with fixed 44 rows, like the Event Bus.
+- Motion: animate position and opacity only; follow the system's reduced-motion setting.
+
+### 13.5 Results of the automated checks
+
+Run on this revision, in headless Chrome:
+
+| Tool | Result |
+|---|---|
+| `qa-phase1.js` | 101 checks (6 new: project sizes, outline tree, activity rows) |
+| `qa-phase2.js` | 122 checks (1 new: the only buttons hidden from assistive technology are the nodes' pointer shortcuts) |
+| `qa-phase3.js` | 231 checks. The graph block was rewritten: tree semantics and names, geometry of the tree and the outline, the three project sizes and their second signals, dock order, arrow keys, Home, End, typing a name, Show Activity by pointer, shortcut and menu, the activity list (virtualized at 480 rows, keys, Show in Pane, Back to Live, the row menu), its empty, no-hooks, partial and paused states, persistence, motion on and off, the tree growing down, the three scope levels and the migration of a saved scope. |
+| `lint-tokens.js` | No hard-coded values |
+| `contrast-check.js` | All pairs pass in the three themes (no colour was added) |
+
+Not covered by automation: the same list as sections 11.6 and 12.5.

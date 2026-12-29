@@ -2392,8 +2392,10 @@ th[aria-sort="descending"] .table__sort .icon {
 
 /* --------------------------------------------------------------------------
    27. Graph node
-   A button on the canvas. Selected = ink ring. Focused pane = accent ring.
-   Pane number tag links node, pane header and the Cmd+number shortcut.
+   An item of the graph's tree. Selected (its pane is open) = ink ring.
+   Its pane has the keyboard = accent ring. The pane number tag links node,
+   pane header and the Cmd+number shortcut.
+   Project nodes come in three sizes: focus, passive, inactive.
    -------------------------------------------------------------------------- */
 .node {
   position: relative;
@@ -2409,7 +2411,7 @@ th[aria-sort="descending"] .table__sort .icon {
   color: var(--color-text-primary);
   text-align: start;
   box-shadow: var(--shadow-1);
-  cursor: grab;
+  cursor: pointer;
   transition:
     border-color var(--duration-fast) var(--ease-standard),
     box-shadow var(--duration-fast) var(--ease-standard);
@@ -2445,6 +2447,16 @@ th[aria-sort="descending"] .table__sort .icon {
   white-space: nowrap;
 }
 
+/* The last part gives way first and says so with an ellipsis (large text, narrow column). */
+.node__meta > span { flex: none; }
+
+.node__meta > span:last-child {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .node__tag {
   position: absolute;
   inset-block-start: calc(var(--leading-xs) / -2);
@@ -2458,6 +2470,7 @@ th[aria-sort="descending"] .table__sort .icon {
 }
 
 .node[aria-pressed="true"],
+.node[aria-selected="true"],
 .node.is-selected {
   border-color: var(--color-text-primary);
   box-shadow: 0 0 0 var(--border-1) var(--color-text-primary), var(--shadow-1);
@@ -2466,11 +2479,6 @@ th[aria-sort="descending"] .table__sort .icon {
 .node.is-pane-focused {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 var(--border-1) var(--color-accent), var(--shadow-1);
-}
-
-.node.is-dragging {
-  cursor: grabbing;
-  box-shadow: var(--shadow-3);
 }
 
 .node--inactive {
@@ -2496,6 +2504,46 @@ th[aria-sort="descending"] .table__sort .icon {
   min-inline-size: var(--node-min-w);
   border-width: var(--border-1);
   border-color: var(--color-border-strong);
+}
+
+/* Project nodes. The size shows the state; so does something else each time:
+   focus has a heavier accent outline and says "in focus", passive shows its
+   counts, inactive is dashed and has one line only. */
+.node--project {
+  flex: none;
+  min-inline-size: 0;
+  max-inline-size: none;
+}
+
+.node--focus {
+  inline-size: var(--node-project-focus-w);
+  border-width: var(--border-2);
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-2);
+}
+
+.node--passive {
+  inline-size: var(--node-project-passive-w);
+}
+
+.node--project.node--inactive {
+  inline-size: var(--node-project-inactive-w);
+  padding-block: var(--space-1);
+}
+
+.node--inactive .node__name {
+  font-weight: var(--weight-medium);
+}
+
+.node__row {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+/* The agent the column is zoomed into. */
+.node--lead {
+  border-width: var(--border-2);
 }
 
 /* --------------------------------------------------------------------------
@@ -2640,7 +2688,9 @@ th[aria-sort="descending"] .table__sort .icon {
   .btn.is-selected,
   .menubar__item.is-selected,
   .node[aria-pressed="true"],
+  .node[aria-selected="true"],
   .node.is-selected,
+  .node--focus,
   .node.is-pane-focused {
     outline: var(--border-2) solid Highlight;
     outline-offset: calc(-1 * var(--border-2));

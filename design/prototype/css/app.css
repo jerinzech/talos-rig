@@ -438,9 +438,11 @@ body.app {
 }
 
 /* --------------------------------------------------------------------------
-   7. Graph (frame only in phase 2)
-   Full: takes the whole stage. Slim: a column beside the pane strip that
-   shows the focused project only, with its own splitter.
+   7. Graph (revision 2)
+   Full: takes the whole stage; the tree grows from the dock. Slim: a column
+   beside the pane strip with the same tree as an outline, and its own
+   splitter. Which way the tree grows is [data-tree] on <html>: up (default)
+   or down. The details of the tree are in screens.css.
    -------------------------------------------------------------------------- */
 .graph {
   display: flex;
@@ -467,69 +469,36 @@ body.app {
   overflow: auto;
 }
 
-.graph__nodes {
-  position: relative;
-  flex: 1 1 0;
-  min-inline-size: var(--graph-min-w);
-  min-block-size: var(--graph-min-h);
-}
-
-/* Position comes from the data model: --x and --y are fractions 0..1. */
-.graph__nodes > .node {
-  position: absolute;
-  inset-inline-start: calc(var(--x) * 100%);
-  inset-block-start: calc(var(--y) * 100%);
-  translate: -50% -50%;
-}
-
-[dir="rtl"] .graph__nodes > .node {
-  translate: 50% -50%;
+/* As wide as its content, never narrower than the view: a wide tree scrolls
+   instead of squeezing its nodes. */
+.graph__canvas {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--tree-gap-y);
+  box-sizing: border-box;
+  inline-size: max-content;
+  min-inline-size: 100%;
+  padding: var(--space-4) var(--dock-pad) var(--dock-pad);
 }
 
 .graph__dock {
   display: flex;
   flex: none;
-  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: center;
   gap: var(--space-3);
-  min-inline-size: var(--graph-min-w);
-  padding: var(--dock-pad);
 }
 
-.graph__spine {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-3);
-  min-block-size: 0;
-  padding: var(--space-4) var(--space-3);
-  overflow: auto;
+[data-tree="down"] .graph__dock {
+  align-items: flex-start;
 }
 
-.graph__spine > .node,
-.graph__foot > .node {
-  min-inline-size: 0;
-  max-inline-size: none;
-}
-
-.graph__spine > .node--child {
-  margin-inline-start: var(--space-4);
-}
-
-/* Sessions stack upward from the orchestrator. An auto margin (not
-   justify-content: flex-end) keeps the top reachable when the list scrolls. */
-.graph__spine > :first-child {
-  margin-block-start: auto;
-}
-
-.graph__foot {
-  display: flex;
+/* The dock on its own, under an empty or a denied project. */
+.graph__dockbar {
   flex: none;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3) var(--space-3);
+  padding: var(--dock-pad);
+  overflow-x: auto;
 }
 
 .graph__center {

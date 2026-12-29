@@ -61,6 +61,7 @@
     "spawn-agent":   ["shift+mod+n", "ctrl+shift+n"],
     "board":         ["mod+b", "ctrl+shift+b"],
     "graph-focus":   ["shift+mod+g", "ctrl+shift+g"],
+    "activity":      ["shift+mod+e", "ctrl+shift+e"],
     "next-approval": ["shift+mod+a", "ctrl+shift+a"],
     "interrupt":     ["mod+.", "ctrl+shift+."],
     "detach":        ["mod+w", "ctrl+shift+w"],
@@ -80,7 +81,7 @@
     "minimize":      ["mod+m", ""],
     "quit":          ["mod+q", "alt+f4", "ctrl+q"],
     "open":          ["enter", "enter"],
-    /* On a graph node or a board card: move it. */
+    /* On a board card: move it. */
     "nudge-up":      ["alt+up", "alt+up"],
     "nudge-down":    ["alt+down", "alt+down"],
     "nudge-left":    ["alt+left", "alt+left"],

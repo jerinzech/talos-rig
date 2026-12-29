@@ -83,7 +83,8 @@
     fit: '<path d="M2.75 6V2.75H6M10 2.75h3.25V6M13.25 10v3.25H10M6 13.25H2.75V10"/>',
     eraser: '<path d="M6.5 13.25 2.6 9.35a1 1 0 0 1 0-1.4l5.6-5.6a1 1 0 0 1 1.4 0l3.8 3.8a1 1 0 0 1 0 1.4l-5.7 5.7zM5.5 5.5l5 5M6.5 13.25h7"/>',
     detach: '<rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/><path d="M5.5 8h5"/>',
-    layers: '<path d="M8 2.25 14 5.5 8 8.75 2 5.5zM2.5 8.25 8 11.25l5.5-3M2.5 10.75 8 13.75l5.5-3"/>'
+    layers: '<path d="M8 2.25 14 5.5 8 8.75 2 5.5zM2.5 8.25 8 11.25l5.5-3M2.5 10.75 8 13.75l5.5-3"/>',
+    activity: '<path d="M1.75 8.5h2.5l2-5 3.5 9 2-4.5h2.5"/>'
   };
 
   /* Status glyphs on a 12x12 grid. Silhouettes differ so they read without colour. */

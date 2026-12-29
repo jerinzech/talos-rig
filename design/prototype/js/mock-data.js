@@ -6,10 +6,14 @@
    no secrets.
 
    Shapes follow the context package:
-     Project         { id, name, repo, branch, cwd, status }
+     Project         { id, name, repo, branch, cwd, status, workspaceId }
      Session         { id, projectId, parentId, kind, name, driver, tty,
                        worktree, status, streaming, tokensNum, ctxPct,
-                       pos, slimPos, transcript, shellLog, rawPty }
+                       pos, slimPos, transcript, shellLog, rawPty,
+                       fn, hooks }
+     Workspace       { id, name }            added after the package (D-102, OQ-05)
+     Action          { id, at, kind, detail, result }   one thing an agent did,
+                                             as reported by its CLI's hooks
      ApprovalRequest { id, projectId, agentId, agentName, command, status, createdAt }
      KanbanTask      { id, projectId, column, tag, title, description, agentId }
      EventBusItem    { id, timestamp, projectId, agentId, message }
@@ -179,6 +183,63 @@
     return out;
   }
 
+  /* --- Workspaces, functions and agent activity (graph revision 2) ------
+     Added after the seeded data above and drawn from a second generator, so
+     nothing that existed before changes.
+
+     Workspace: a named group of projects; a project is in exactly one.
+     fn:        the function an agent was spawned for (planner, executor ...).
+     hooks:     whether the agent's CLI reports its actions. In the product
+                this comes from the provider's data file; here one session
+                has it off so the "no activity" state can be seen.
+     ---------------------------------------------------------------------- */
+  var workspaces = [{ id: "w1", name: "Platform" }, { id: "w2", name: "Apps" }, { id: "w3", name: "Data" }];
+  projects.forEach(function (p, i) { p.workspaceId = workspaces[Math.floor(i / 8)].id; });
+
+  var FN_OF = { design: "design", test: "testing", refactor: "refactor", docs: "executor", review: "auditor", migration: "executor", perf: "executor", security: "security", release: "executor" };
+  sessions.forEach(function (s) {
+    if (s.kind !== "harness") { s.fn = null; s.hooks = false; return; }
+    var parent = s.parentId ? sessions.filter(function (x) { return x.id === s.parentId; })[0] : null;
+    s.fn = parent ? parent.fn : FN_OF[s.name.split(" ")[0]] || "executor";
+    s.hooks = s.id !== "s4";
+  });
+
+  var ACTIONS = [
+    ["command", "npm test -- panes"], ["command", "cargo test --workspace"], ["command", "git status -sb"], ["command", "npm run lint"],
+    ["edit", "src/panes/strip.ts"], ["edit", "src/panes/splitter.ts"], ["edit", "src/graph/layout.ts"], ["edit", "docs/pty-lifecycle.md"],
+    ["read", "src/panes/strip.ts"], ["read", "package.json"], ["read", "src/router/queue.ts"],
+    ["tool", "search: \"pane width\""], ["tool", "fetch: design tokens"], ["message", "Summarised the change"], ["message", "Proposed a plan with 4 steps"]
+  ];
+  var actRand = mulberry32(4242);
+  function makeActions(s, n) {
+    var out = [];
+    var at = NOW - Math.floor(actRand() * 20000);
+    for (var i = 0; i < n; i++) {
+      var a = ACTIONS[Math.floor(actRand() * ACTIONS.length)];
+      var failed = a[0] === "command" && actRand() > 0.85;
+      out.push({ id: s.id + "-a" + (n - i), at: at, kind: a[0], detail: a[1], result: failed ? "error" : "done" });
+      at -= 4000 + Math.floor(actRand() * 90000);
+    }
+    /* The newest action reflects what the agent is doing now. */
+    if (out.length) {
+      if (s.status === "running") out[0].result = "running";
+      else if (s.status === "waiting") { out[0].kind = "approval"; out[0].result = "waiting"; }
+      else if (s.status === "error") { out[0].kind = "command"; out[0].detail = "npm run build"; out[0].result = "error"; }
+    }
+    return out;
+  }
+  var actions = {};
+  sessions.forEach(function (s) {
+    if (s.kind !== "harness" || !s.hooks) return;
+    actions[s.id] = makeActions(s, s.id === "s2" ? 480 : 6 + Math.floor(actRand() * 30));
+  });
+  /* The waiting agent asked for the command its approval card shows; a parent's list names its sub-agents. */
+  approvals.forEach(function (a) { if (a.status === "pending" && actions[a.agentId] && actions[a.agentId][0]) actions[a.agentId][0].detail = a.command; });
+  sessions.forEach(function (s) {
+    var list = s.parentId ? actions[s.parentId] : null;
+    if (list && list.length > 2) { list[2].kind = "spawn"; list[2].detail = s.name; list[2].result = "done"; }
+  });
+
   /* --- Lookups ---------------------------------------------------------- */
   var projectById = {};
   projects.forEach(function (p) { projectById[p.id] = p; });
@@ -205,6 +266,8 @@
     projectById: projectById,
     sessionById: sessionById,
     countsFor: countsFor,
-    driverLabel: DRIVER_LABEL
+    driverLabel: DRIVER_LABEL,
+    workspaces: workspaces,
+    actions: actions
   };
 })(window);

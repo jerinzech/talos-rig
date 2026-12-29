@@ -730,27 +730,28 @@
   /* --- Graph nodes ------------------------------------------------------------------- */
   (function nodes() {
     var defs = [
-      { name: "design agent", st: "idle", meta: ["Claude Code", "pts/01"], cap: "default" },
-      { name: "design agent", st: "idle", meta: ["Claude Code", "pts/01"], cls: "is-hover", cap: "hover" },
-      { name: "design agent", st: "idle", meta: ["Claude Code", "pts/01"], cls: "is-focus", cap: "focus" },
-      { name: "test agent", st: "running", live: true, meta: ["Codex CLI", "pts/02"], cls: "is-selected", pressed: true, cap: "selected \u00b7 running \u00b7 live" },
-      { name: "refactor agent", st: "waiting", meta: ["Claude Code", "pts/03"], cls: "is-pane-focused", tag: 2, cap: "pane 2 has focus \u00b7 needs approval" },
-      { name: "subagent", st: "running", live: true, meta: ["rig local", "pts/04"], tag: 3, cap: "pane open, not focused" },
-      { name: "review agent", st: "error", meta: ["Codex CLI", "exited 137"], cap: "error" },
-      { name: "migration agent", st: "starting", meta: ["Claude Code", "starting\u2026"], cap: "starting" },
-      { name: "zsh", st: "terminal", meta: ["Ghostty", "pts/05"], cls: "node--terminal", cap: "Ghostty terminal" },
-      { name: "perf agent", st: "idle", meta: ["rig local", "pts/09"], cls: "is-dragging", cap: "dragging" },
-      { name: "helios-web", st: null, orch: true, signals: mock.countsFor(focusedProject.id), meta: ["feat/pane-strip", "orchestrator"], cls: "node--orchestrator", cap: "orchestrator \u00b7 focused" },
-      { name: "kiln-infra", st: null, orch: true, signals: mock.countsFor("p3"), meta: ["running in background"], cls: "node--orchestrator node--inactive", cap: "orchestrator \u00b7 background" },
-      { name: "atlas-api", st: null, orch: true, meta: ["inactive"], cls: "node--orchestrator node--inactive", cap: "orchestrator \u00b7 inactive" }
+      { name: "design agent", st: "idle", meta: ["Design", "Claude Code"], cap: "default \u00b7 function, driver" },
+      { name: "design agent", st: "idle", meta: ["Design", "Claude Code"], cls: "is-hover", cap: "hover" },
+      { name: "design agent", st: "idle", meta: ["Design", "Claude Code"], cls: "is-focus", cap: "focus" },
+      { name: "test agent", st: "running", live: true, meta: ["Testing", "Codex CLI"], cls: "is-selected", pressed: true, cap: "selected (pane open) \u00b7 running \u00b7 live" },
+      { name: "refactor agent", st: "waiting", meta: ["Refactor", "Claude Code"], cls: "is-pane-focused", tag: 2, cap: "pane 2 has focus \u00b7 needs approval" },
+      { name: "subagent", st: "running", live: true, meta: ["Refactor", "rig local"], tag: 3, cap: "pane open, not focused" },
+      { name: "review agent", st: "error", meta: ["Auditor", "Codex CLI"], cap: "error" },
+      { name: "migration agent", st: "starting", meta: ["Executor", "Claude Code"], cap: "starting" },
+      { name: "refactor agent", st: "waiting", meta: ["Refactor", "Claude Code"], cls: "node--lead is-selected", pressed: true, cap: "its activity is shown (Show Activity)" },
+      { name: "zsh", st: "terminal", meta: ["Ghostty", "pts/05"], cls: "node--terminal", cap: "Ghostty terminal \u00b7 no function" },
+      { name: "helios-web", st: null, signals: mock.countsFor(focusedProject.id), meta: [T.t("app.graph.focus"), "feat/pane-strip"], cls: "node--project node--focus", cap: "project \u00b7 in focus \u00b7 240" },
+      { name: "kiln-infra", st: null, row: mock.countsFor("p3"), meta: [], cls: "node--project node--passive", cap: "project \u00b7 passive: work in the background \u00b7 176" },
+      { name: "atlas-api", st: null, meta: [], small: true, cls: "node--project node--inactive", cap: "project \u00b7 inactive: nothing running \u00b7 120" }
     ];
     setHtml("#sc-nodes", defs.map(function (d, i) {
       return (
         '<div class="sc-item"><button type="button" class="node ' + (d.cls || "") + '"' + (d.pressed ? ' aria-pressed="true"' : "") + (i ? ' tabindex="-1"' : "") + ">" +
         (d.tag ? '<span class="badge badge--solid badge--count node__tag" data-no-l10n><span class="sr-only">Pane </span>' + d.tag + "</span>" : "") +
-        '<span class="node__head">' + (d.st ? status(d.st, T.t("status." + d.st)) : icon("project")) + '<span class="node__name" data-no-l10n>' + esc(d.name) + "</span>" +
+        '<span class="node__head">' + (d.st ? status(d.st, T.t("status." + d.st)) : icon("project", d.small ? { size: "sm" } : undefined)) + '<span class="node__name" data-no-l10n>' + esc(d.name) + "</span>" +
         (d.live ? '<span class="live" role="img" aria-label="' + esc(T.t("status.live")) + '"></span>' : "") + (d.signals ? signalsSmall(d.signals) : "") + "</span>" +
-        '<span class="node__meta" data-no-l10n>' + d.meta.map(function (m) { return "<span>" + esc(m) + "</span>"; }).join("") + "</span>" +
+        (d.meta.length ? '<span class="node__meta" data-no-l10n>' + d.meta.map(function (m) { return "<span>" + esc(m) + "</span>"; }).join("") + "</span>" : "") +
+        (d.row ? '<span class="node__row">' + signalsSmall(d.row) + "</span>" : "") +
         '</button><span class="sc-cap">' + esc(d.cap) + "</span></div>"
       );
     }).join(""));
@@ -893,7 +894,7 @@
   }
 
   var scopeDemo = [
-    { id: "a", scope: "user", counts: mock.countsFor(null), cap: "live \u00b7 all projects" },
+    { id: "a", scope: "all", counts: mock.countsFor(null), cap: "live \u00b7 all projects" },
     { id: "b", scope: "project", counts: mock.countsFor(focusedProject.id), cap: "live \u00b7 one project" },
     { id: "c", scope: "project", counts: { approvals: 0, running: 0, done: 0 }, cap: "nothing to report \u00b7 zeros are grey" }
   ];
@@ -907,7 +908,7 @@
       return (
         '<div class="sc-item"><section class="scope" aria-label="' + esc(T.t("app.scope.label")) + '">' +
         '<div class="segmented" role="radiogroup" aria-label="' + esc(T.t("menu.scope")) + '" data-ui="segmented" data-sc-scope="' + d.id + '">' +
-        ["user", "org", "project"].map(function (v) {
+        ["all", "workspace", "project"].map(function (v) {
           return '<button type="button" class="segmented__option" role="radio" aria-checked="' + (v === d.scope ? "true" : "false") + '" data-value="' + v + '">' + esc(T.t("menu.scope." + v)) + "</button>";
         }).join("") + "</div>" +
         '<div class="scope__counts" role="toolbar" aria-label="' + esc(T.t("app.scope.counts", { scope: T.t("menu.scope." + d.scope) })) + '">' +
@@ -947,7 +948,7 @@
       var st = eventDemo[list.id];
       var page = 4;
       var next = e.key === "ArrowDown" ? st.active + 1 : e.key === "ArrowUp" ? st.active - 1 : e.key === "PageDown" ? st.active + page : e.key === "PageUp" ? st.active - page : e.key === "Home" ? 0 : e.key === "End" ? st.n - 1 : null;
-      if (e.key === "Enter") { e.preventDefault(); demoSay("Demo: in the app Enter opens the pane of the agent that reported this event."); return; }
+      if (e.key === "Enter") { e.preventDefault(); demoSay(list.id === "sc-actions" ? "Demo: in the app Enter shows this moment in the agent's pane." : "Demo: in the app Enter opens the pane of the agent that reported this event."); return; }
       if (next === null) return;
       e.preventDefault();
       setActive(list, Math.max(0, Math.min(st.n - 1, next)));
@@ -966,7 +967,47 @@
     if (row && row.scrollIntoView) row.scrollIntoView({ block: "nearest" });
   }
 
-  function renderScreenPieces() { renderApprovals(); renderKcards(); renderScopes(); renderEvents(); regroup(); }
+  /* Graph tree as an outline, and the activity rows of one agent. Same classes
+     as the app (screens.css); the full tree, whose edges are drawn from
+     measurements, is in index.html. */
+  function renderTree() {
+    function node(o) {
+      return '<span class="gnode' + (o.term ? " gnode--loose" : " gnode--agent") + (o.live ? " is-live" : "") + (o.end ? " gnode--end" : "") + '" role="none">' +
+        '<button type="button" class="node' + (o.term ? " node--terminal" : "") + (o.cls ? " " + o.cls : "") + '" role="treeitem" tabindex="' + (o.first ? 0 : -1) + '" aria-level="' + o.level + '" aria-posinset="' + o.pos + '" aria-setsize="' + o.size + '" aria-selected="' + (o.tag ? "true" : "false") + '"' +
+        ' aria-label="' + esc(o.label) + '">' +
+        (o.tag ? '<span class="badge badge--solid badge--count node__tag" data-no-l10n>' + o.tag + "</span>" : "") +
+        '<span class="node__head">' + status(o.st) + '<span class="node__name" data-no-l10n>' + esc(o.name) + "</span>" + (o.live ? '<span class="live"></span>' : "") + "</span>" +
+        '<span class="node__meta" data-no-l10n>' + o.meta.map(function (m) { return "<span>" + esc(m) + "</span>"; }).join("") + "</span></button>" +
+        (o.term ? "" : '<button type="button" class="btn btn--ghost btn--icon btn--sm gnode__action" tabindex="-1" aria-hidden="true" aria-label="' + esc(T.t("app.graph.activity.of", { name: o.name })) + '" data-sc-activity>' + icon("activity", { size: "sm" }) + "</button>") + "</span>";
+    }
+    function branch(o, kids) { return '<div class="branch" role="none">' + node(o) + (kids ? '<div class="branch__kids" role="group">' + kids + "</div>" : "") + "</div>"; }
+    setHtml("#sc-gtree",
+      '<div class="graph__spine"><div class="gtree" role="tree" aria-label="' + esc(T.t("app.graph.nodes", { project: focusedProject.name })) + '">' +
+      branch({ name: "design agent", st: "idle", meta: ["Design", "Claude Code"], level: 1, pos: 1, size: 4, first: true, label: "design agent, Design, Idle, Claude Code" }) +
+      branch({ name: "test agent", st: "running", live: true, meta: ["Testing", "Codex CLI"], level: 1, pos: 2, size: 4, label: "test agent, Testing, Running, Codex CLI, streaming output" }) +
+      branch({ name: "refactor agent", st: "waiting", meta: ["Refactor", "Claude Code"], level: 1, pos: 3, size: 4, end: true, tag: 1, cls: "is-pane-focused", label: "refactor agent, Refactor, Waiting for approval, Claude Code, open in pane 1" },
+        branch({ name: "subagent", st: "running", live: true, meta: ["Refactor", "rig local"], level: 2, pos: 1, size: 1, end: true, label: "subagent, Refactor, Running, rig local, streaming output, sub-agent of refactor agent" })) +
+      branch({ name: "zsh", st: "terminal", term: true, meta: ["Ghostty", "pts/05"], level: 1, pos: 4, size: 4, label: "zsh, terminal, Ghostty" }) +
+      '</div></div><div class="graph__foot"><button type="button" class="node node--project node--focus" aria-current="true"><span class="node__head">' + icon("project") + '<span class="node__name" data-no-l10n>' + esc(focusedProject.name) + "</span>" + signalsSmall(mock.countsFor(focusedProject.id)) + "</span>" +
+      '<span class="node__meta"><span>' + esc(T.t("app.graph.focus")) + '</span><span data-no-l10n>' + esc(focusedProject.branch) + "</span></span></button></div>");
+
+    var rows = (mock.actions.s3 || []).slice(0, 6);
+    var failed = { id: "sc-fail", at: rows[1] ? rows[1].at : Date.now(), kind: "command", detail: "npm run build", result: "error" };
+    rows.splice(2, 0, failed);
+    $("#sc-actions-rows").style.setProperty("--n", rows.length);
+    setHtml("#sc-actions-rows", rows.map(function (a, i) {
+      var kind = T.t("app.activity.kind." + a.kind);
+      var time = i18n.formatTime(new Date(a.at));
+      return '<div class="event event--action" role="option" id="sc-actions-' + i + '" aria-selected="' + (i === 0 ? "true" : "false") + '" aria-posinset="' + (i + 1) + '" aria-setsize="' + rows.length + '" style="--i:' + i + '"' +
+        ' aria-label="' + esc(kind + ": " + a.detail + ". " + T.t("status." + a.result) + ". " + time) + '">' + status(a.result) +
+        '<span class="event__text"><span class="event__who"><span class="truncate grow">' + esc(kind) + '</span><span class="event__when" data-no-l10n>' + esc(time) + "</span></span>" +
+        '<span class="event__msg" data-no-l10n title="' + esc(a.detail) + '">' + esc(a.detail) + "</span></span></div>";
+    }).join(""));
+    eventDemo["sc-actions"] = { active: 0, n: rows.length };
+    $("#sc-actions").setAttribute("aria-activedescendant", "sc-actions-0");
+  }
+
+  function renderScreenPieces() { renderApprovals(); renderKcards(); renderScopes(); renderEvents(); renderTree(); regroup(); }
   var grouped = false;
   function regroup() {
     /* innerHTML replaced the cards: give the first of each group the Tab stop again. */
@@ -1018,6 +1059,28 @@
     });
     eventKeys($("#sc-events"));
     eventKeys($("#sc-events-all"));
+    eventKeys($("#sc-actions"));
+    /* Outline tree: one Tab stop. Up and Down follow what is on screen, so they
+       swap when the tree grows upward. (The app moves by position in two dimensions.) */
+    $("#sc-gtree").addEventListener("keydown", function (e) {
+      var node = e.target.closest ? e.target.closest(".node") : null;
+      if (!node || (e.key !== "ArrowUp" && e.key !== "ArrowDown" && e.key !== "Home" && e.key !== "End")) return;
+      var list = $$(".node", $("#sc-gtree"));
+      var up = doc.documentElement.getAttribute("data-tree") !== "down";
+      /* On screen, bottom to top: project, design, test, refactor, subagent, zsh. */
+      var order = [list[list.length - 1]].concat(list.slice(0, list.length - 1));
+      if (!up) order.reverse();
+      var i = order.indexOf(node);
+      var next = e.key === "Home" ? order[up ? order.length - 1 : 0] : e.key === "End" ? order[up ? 0 : order.length - 1] : order[i + (e.key === "ArrowUp" ? 1 : -1) * (up ? 1 : -1) * 1];
+      e.preventDefault();
+      if (!next) return;
+      list.forEach(function (n) { n.tabIndex = n === next ? 0 : -1; });
+      next.focus();
+    });
+    $("#sc-gtree").addEventListener("click", function (e) {
+      if (e.target.closest("[data-sc-activity]")) demoSay("Demo: in the app this shows what the agent did, with its pane beside the list.");
+      else if (e.target.closest(".node")) demoSay("Demo: in the app this opens the pane, or focuses it when it is already open.");
+    });
   }
 
   /* --- Page chrome: nav, environment badge, toolbar button ---------------------------- */

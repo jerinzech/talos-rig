@@ -187,6 +187,18 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
     check("event row: fixed height of 44px", (await b.eval("Math.round(document.querySelector('#sc-events .event').getBoundingClientRect().height)")) === 44);
     check("event row: a long message is cut and kept in full in its title", await b.eval("(() => { const m = document.querySelector('#sc-events-all .event__msg'); return m.scrollWidth > m.clientWidth && m.title === m.textContent; })()"));
     check("event row: project name leads the row in All", await b.eval("document.querySelector('#sc-events-all .event__who').textContent.indexOf(Talos.mock.projects[1].name) === 0"));
+    // --- Graph pieces (revision 2): project sizes, outline tree, activity rows
+    const pw = await b.eval("JSON.stringify(['focus', 'passive', 'inactive'].map((k) => { const n = document.querySelector('#sc-nodes .node--' + k); return [Math.round(n.getBoundingClientRect().width), getComputedStyle(n).borderTopStyle]; }))");
+    check("project node: three sizes (240, 176, 120) and the inactive one is dashed", pw === JSON.stringify([[240, "solid"], [176, "solid"], [120, "dashed"]]), pw);
+    check("outline tree: five items, two levels, one Tab stop, the pointer shortcut is hidden from assistive technology", (await b.eval("document.querySelectorAll('#sc-gtree [role=tree] [role=treeitem]').length")) === 5 && (await b.eval("document.querySelectorAll('#sc-gtree [role=treeitem][aria-level=\"2\"]').length")) === 1 &&
+      (await b.eval("[...document.querySelectorAll('#sc-gtree [role=tree] .node')].filter((n) => n.tabIndex === 0).length")) === 1 && (await b.eval("[...document.querySelectorAll('#sc-gtree .gnode__action')].every((n) => n.tabIndex === -1 && n.getAttribute('aria-hidden') === 'true')")));
+    check("outline tree: grows upward and indents the sub-agent by 20", await b.eval("(() => { const r = (i) => document.querySelectorAll('#sc-gtree [role=treeitem]')[i].getBoundingClientRect(); return r(0).top > r(1).top && r(3).top < r(2).top && Math.abs(r(3).left - r(2).left - 20) < 1 && document.querySelector('#sc-gtree .graph__foot .node').getBoundingClientRect().top > r(0).bottom; })()"));
+    await b.eval("document.querySelector('#sc-gtree .node[tabindex=\"0\"]').focus()");
+    await b.key("ArrowUp");
+    check("outline tree: Arrow Up moves to the node above", (await b.eval("document.activeElement.querySelector('.node__name').textContent")) === "test agent");
+    check("activity rows: seven rows with waiting, completed and error results, each fully named", (await b.eval("document.querySelectorAll('#sc-actions .event--action').length")) === 7 && (await b.eval("['waiting', 'done', 'error'].every((k) => !!document.querySelector('#sc-actions .status--' + k))")) &&
+      /^Asked for approval: .+\. Waiting for approval\. /.test(await b.eval("document.querySelector('#sc-actions .event').getAttribute('aria-label')")));
+    check("activity rows: nothing overflows the 264px column", await b.eval("(() => { const l = document.getElementById('sc-actions'); return l.scrollWidth <= l.clientWidth + 1 && [...l.querySelectorAll('.event__when')].every((n) => n.getBoundingClientRect().right <= l.getBoundingClientRect().right); })()"));
     check("screen pieces: no duplicate ids on the page", (await b.eval("(() => { const ids = [...document.querySelectorAll('[id]')].map(e => e.id); return ids.length - new Set(ids).size; })()")) === 0);
     check("screen pieces: all targets are at least 24x24", (await b.eval(`[...document.querySelectorAll('#screens button')].filter(e => { const r = e.getBoundingClientRect(); return r.width < 24 || r.height < 24; }).length`)) === 0);
     await b.eval("document.querySelectorAll('.toast').forEach(t => t.remove())");

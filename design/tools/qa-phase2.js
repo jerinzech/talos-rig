@@ -123,7 +123,7 @@ const q = (s) => JSON.stringify(s);
     await b.clickOn("#graph [data-node=s5]");
     await b.sleep(500);
     check("clicking a graph node opens a second pane", (await count("#strip .pane")) === 2);
-    check("open nodes are pressed and numbered", await ev("document.querySelector('#graph [data-node=s5]').getAttribute('aria-pressed') === 'true' && !!document.querySelector('#graph [data-node=s5] .node__tag')"));
+    check("open nodes are selected and numbered", await ev("document.querySelector('#graph [data-node=s5]').getAttribute('aria-selected') === 'true' && !!document.querySelector('#graph [data-node=s5] .node__tag')"));
     await b.key("1", { mods: META, code: "Digit1" });
     check("Cmd+1 focuses pane 1", await ev("document.activeElement.closest('.pane').getAttribute('data-pane') === 's3'"));
     await b.key("2", { mods: CTRL, code: "Digit2" });
@@ -238,9 +238,9 @@ const q = (s) => JSON.stringify(s);
     check("F6 walks every region (4 panels, graph, 2 panes, router)", uniq.length === 8, uniq.join(" > "));
     const stops = await ev(`(() => {
       const bad = [];
-      document.querySelectorAll('#window [role=toolbar], #window [role=listbox], #window [role=menubar], #window [role=radiogroup], #deskbar [role=menubar], #deskbar [role=radiogroup]').forEach((c) => {
+      document.querySelectorAll('#window [role=toolbar], #window [role=listbox], #window [role=menubar], #window [role=radiogroup], #window #graph [role=tree], #deskbar [role=menubar], #deskbar [role=radiogroup]').forEach((c) => {
         if (c.offsetParent === null || c.tabIndex === 0) return;   /* a list that is its own Tab stop (aria-activedescendant) */
-        const items = [...c.querySelectorAll('button, [role=option], [role=radio], select, input, a[href]')].filter((n) => n.offsetParent !== null && n.closest('[role=toolbar], [role=listbox], [role=menubar], [role=radiogroup]') === c);
+        const items = [...c.querySelectorAll('button, [role=option], [role=radio], select, input, a[href]')].filter((n) => n.offsetParent !== null && n.getAttribute('aria-hidden') !== 'true' && n.closest('[role=toolbar], [role=listbox], [role=menubar], [role=radiogroup], [role=tree]') === c);
         if (!items.length) return;
         const n = items.filter((i) => i.tabIndex === 0).length;
         if (n !== 1) bad.push((c.id || c.className) + ':' + n);
@@ -249,8 +249,11 @@ const q = (s) => JSON.stringify(s);
     })()`);
     check("every roving group has exactly one Tab stop", stops === "", stops);
     const orphans = await ev(`(() => [...document.querySelectorAll('#window button, #window input, #window select, #window a[href], #deskbar button, #deskbar a[href]')]
-      .filter((n) => n.offsetParent !== null && n.tabIndex < 0 && !n.closest('[role=toolbar], [role=listbox], [role=menubar], [role=radiogroup], [data-roving]')).map((n) => n.outerHTML.slice(0, 80)).join(' | '))()`);
+      .filter((n) => n.offsetParent !== null && n.tabIndex < 0 && n.getAttribute('aria-hidden') !== 'true' && !n.closest('[role=toolbar], [role=listbox], [role=menubar], [role=radiogroup], [role=tree], [data-roving]')).map((n) => n.outerHTML.slice(0, 80)).join(' | '))()`);
     check("no visible control is outside the Tab order", orphans === "", orphans);
+    /* The Show Activity button on a node is a pointer shortcut hidden from assistive technology; the same command must be reachable by keyboard. */
+    const hiddenButtons = await ev("[...document.querySelectorAll('#window button[aria-hidden=true]')].filter((n) => n.offsetParent !== null && !(n.getAttribute('data-act') === 'node-activity' && n.tabIndex === -1)).length");
+    check("the only buttons hidden from assistive technology are the nodes' Show Activity shortcuts, and the command has a keyboard control", hiddenButtons === 0 && (await count("#stage-bar [data-cmd=activity]")) === 1 && !!(await ev("Talos.keys.combo('activity')")));
     const small = await ev(`(() => [...document.querySelectorAll('#window button, #window [role=option], #window select, #window input')]
       .filter((n) => n.offsetParent !== null).filter((n) => { const r = (n.closest('label.input-wrap') || n).getBoundingClientRect(); return r.width < 24 || r.height < 24; }).map((n) => (n.getAttribute('aria-label') || n.textContent.trim().slice(0, 24) || n.className) + ' ' + Math.round(n.getBoundingClientRect().width) + 'x' + Math.round(n.getBoundingClientRect().height)).join(' | '))()`);
     check("all targets in the window are at least 24x24", small === "", small);

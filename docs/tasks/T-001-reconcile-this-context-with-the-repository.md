@@ -56,7 +56,11 @@ These documents were written from a copy of the project, without sight of the re
   3. The Xcode project uses the new `project.xcproj` format, not `project.pbxproj`; no test target exists.
   4. Repository name is now `talos-rig` (the product is still Talos).
   5. Otherwise the design copy matched reality.
-- Files merged: none. No context file collided with an existing file; nothing was overwritten.
+- Files merged: the first transfer collided with nothing. A second transfer (graph revision 2) arrived on 2026-12-29 as 27 `.incoming` files beside existing ones, plus two new files (`design/docs/09-graph-revision.md`, `design/.gitignore`). Each was merged three-way against the first transfer (`git merge-file`), keeping both the transfer's changes and T-001's edits; no conflicts. Then the `.incoming` copies were deleted.
+  - Took the transfer's content: design/README.md, design/docs/03-screens-and-flows.md, design/prototype/HANDOFF.md, showcase.html, css/{app,components,screens,tokens}.css, js/{app,components,icons,mock-data,showcase,strings,test-toolbar}.js, js/screens/graph.js, design/tools/qa-phase{1,2,3}.js, docs/REQUIREMENTS.md, docs/ROADMAP.md, docs/tasks/T-024.
+  - Combined both: docs/OPEN-QUESTIONS.md (new OQ-06 text plus T-001 findings in OQ-07, OQ-14).
+  - Kept T-001's version (the transfer did not change them): AGENTS.md, docs/ARCHITECTURE.md, docs/tasks/README.md, this file.
+  - After merging, all checks were run again: qa-phase1 101/101, qa-phase2 122/122, qa-phase3 231/231, lint-tokens clean, contrast-check all pass; Cargo and Xcode as below.
 - How each requirement was checked: `cargo build --workspace`, `cargo test --workspace` (1 passed), `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `xcodebuild ... build` (BUILD SUCCEEDED), app launched and quit, `qa-phase1` 95/95, `qa-phase2` 121/121, `qa-phase3` 166/166, `lint-tokens` clean, `contrast-check` 0 failing. Branch protection checked with `gh api`.
 - Decisions proposed (for the owner): add a macOS test target in T-010.
 - Questions added to OPEN-QUESTIONS.md: none new; OQ-07 and OQ-14 updated (where `rig-local` lives; branch rules and merge method).
